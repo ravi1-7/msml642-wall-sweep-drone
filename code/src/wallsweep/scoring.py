@@ -20,7 +20,7 @@ ROW_CHANGE_S = 2.0
 TIME_EXTRA_S = 20.0
 
 SURFACE_KINDS = ("wall", "glass")
-PROTRUSION_KINDS = ("sill", "hood", "ledge")
+PROTRUSION_KINDS = ("sill", "hood", "ledge", "mullion", "fin")
 
 
 @dataclass(frozen=True)

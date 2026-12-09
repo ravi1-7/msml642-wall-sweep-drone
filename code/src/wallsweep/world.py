@@ -51,6 +51,8 @@ COLORS = {
     "sill": [0.45, 0.45, 0.48, 1.0],
     "hood": [0.45, 0.45, 0.48, 1.0],
     "ledge": [0.30, 0.30, 0.33, 1.0],
+    "mullion": [0.40, 0.40, 0.43, 1.0],
+    "fin": [0.30, 0.30, 0.33, 1.0],
 }
 
 # Body-frame ray directions: Crazyflie x is forward (towards the wall at the start).
@@ -67,7 +69,7 @@ RAY_DIRS = {
 
 @dataclass(frozen=True)
 class Box:
-    kind: str  # wall | glass | sill | hood | ledge
+    kind: str  # wall | glass | sill | hood | ledge | mullion | fin
     center: tuple[float, float, float]  # facade frame (u, v, z)
     half: tuple[float, float, float]
 
@@ -86,6 +88,7 @@ class Facade:
     yaw: float  # radians
     floors: int
     boxes: list[Box] = field(default_factory=list)
+    style: str = "punched"  # punched (windows set into a wall) | curtain (flush glass between mullions)
 
     @property
     def rotation(self) -> np.ndarray:
@@ -169,6 +172,70 @@ def sample_facade(seed: int, harder: bool = False, flat: bool = False) -> Facade
             d = rng.uniform(*ledge_depth)
             zl = k * fh
             f.boxes.append(Box.from_bounds("ledge", (-d, 0), (-W / 2, W / 2), (zl - 0.02, zl + 0.02)))
+    return f
+
+
+def sample_curtain_facade(seed: int, harder: bool = False) -> Facade:
+    """Random glass curtain wall from a seed: flush glass panels between mullions, with a solid
+    spandrel band at the bottom, at each floor line and at the top. `harder` adds sun fins.
+    Same size and tilt ranges as sample_facade."""
+    rng = np.random.default_rng(seed)
+    W = 2.0 * rng.uniform(0.8, 1.2)
+    H = 2.0 * rng.uniform(0.8, 1.2)
+    T = WALL_THICKNESS
+    yaw = np.deg2rad(rng.uniform(-10, 10))
+    nf = int(rng.integers(2, 4))  # 2 or 3 floors
+    fh = H / nf
+    f = Facade(seed, W, H, yaw, nf, style="curtain")
+
+    def band():
+        return rng.uniform(0.10, 0.20)
+
+    # Spandrel bands and the glass rows between them.
+    rows = []
+    z = band()
+    f.boxes.append(Box.from_bounds("wall", (0, T), (-W / 2, W / 2), (0, z)))
+    for k in range(1, nf):
+        h = band()
+        zl, zh = k * fh - h / 2, k * fh + h / 2
+        rows.append((z, zl))
+        f.boxes.append(Box.from_bounds("wall", (0, T), (-W / 2, W / 2), (zl, zh)))
+        z = zh
+    h = band()
+    rows.append((z, H - h))
+    f.boxes.append(Box.from_bounds("wall", (0, T), (-W / 2, W / 2), (H - h, H)))
+
+    # Mullions at equal spacing, edges included; glass fills each panel.
+    n = int(round(W / rng.uniform(0.30, 0.60)))
+    n = min(max(n, math.ceil(W / 0.60 - 1e-9)), math.floor(W / 0.30 + 1e-9))  # spacing in 0.30..0.60
+    xs = np.linspace(-W / 2, W / 2, n + 1)
+    mw = rng.uniform(0.02, 0.04)
+    md = rng.uniform(0.01, 0.04)
+    recess = rng.uniform(0.0, 0.01)
+    z_lo, z_hi = rows[0][0], rows[-1][1]
+    for x in xs:
+        a, b = max(x - mw / 2, -W / 2), min(x + mw / 2, W / 2)
+        f.boxes.append(Box.from_bounds("wall", (0, T), (a, b), (z_lo, z_hi)))  # frame behind
+        f.boxes.append(Box.from_bounds("mullion", (-md, 0), (a, b), (0, H)))
+    for left, right in zip(xs[:-1], xs[1:]):
+        for zb, zt in rows:
+            f.boxes.append(
+                Box.from_bounds("glass", (recess, T), (left + mw / 2, right - mw / 2), (zb, zt))
+            )
+
+    if harder:
+        vertical, horizontal = rng.random() < 0.5, rng.random() < 0.5
+        if not (vertical or horizontal):
+            horizontal = True
+        if vertical:
+            for x in xs[1:-1:2]:
+                d = rng.uniform(0.10, 0.20)
+                f.boxes.append(Box.from_bounds("fin", (-d, -md), (x - 0.01, x + 0.01), (0, H)))
+        if horizontal:
+            for k in range(1, nf):
+                d = rng.uniform(0.10, 0.20)
+                zl = k * fh
+                f.boxes.append(Box.from_bounds("fin", (-d, 0), (-W / 2, W / 2), (zl - 0.02, zl + 0.02)))
     return f
 
 

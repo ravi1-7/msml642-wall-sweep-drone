@@ -11,9 +11,13 @@ Each set has its own set code and a fixed number of walls:
         and a heavier hose.
     val2: code 6, 50 walls. Used to pick controllers from the Pareto fronts.
     test2: code 7, 100 walls. Held out. Each wall is flown at all 3 gust levels (300 flights).
+    dev_curtain: code 8, 100 walls. Glass curtain walls, for development.
+    dev_curtain_harder: code 9, 50 walls. Glass curtain walls with sun fins, harder recipe, for
+        development.
 
-Each wall gets three independent seeds, drawn from np.random.SeedSequence([set_code, index,
-stream]) with stream 0 for the facade, 1 for the gusts and 2 for the sensor noise. The gust seed
+Each wall gets independent seeds, drawn from np.random.SeedSequence([set_code, index,
+stream]) with stream 0 for the facade, 1 for the gusts, 2 for the sensor noise and 3 for the wall
+type (punched or curtain; drawn only in sets listed in CURTAIN_SHARE). The gust seed
 does not depend on the gust level, so one wall flown at none, moderate and strong sees gusts at
 the same times. An index outside a set's size raises IndexError. check_disjoint() confirms that
 no facade seed appears twice across all sets.
@@ -29,7 +33,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from wallsweep.hose import Hose
-from wallsweep.world import Facade, FacadeAviary, Gusts, sample_facade
+from wallsweep.world import Facade, FacadeAviary, Gusts, sample_curtain_facade, sample_facade
 
 GUST_LEVELS = ("none", "moderate", "strong")
 
@@ -42,15 +46,22 @@ SETS = {
     "harder": (5, 50),
     "val2": (6, 50),
     "test2": (7, 100),
+    "dev_curtain": (8, 100),
+    "dev_curtain_harder": (9, 50),
 }
 VAL_SET = "val2"
 TEST_SET = "test2"
 SET_CODE = {name: code for name, (code, _) in SETS.items()}
-HARDER_SETS = ("harder", "dev_harder")
+HARDER_SETS = ("harder", "dev_harder", "dev_curtain_harder")
+
+# Share of curtain walls per set. Sets not listed are punched-window walls only and never draw
+# a wall type, so their walls are exactly what they were before curtain walls existed.
+CURTAIN_SHARE = {"dev_curtain": 1.0, "dev_curtain_harder": 1.0}
 
 FACADE_STREAM = 0
 GUST_STREAM = 1
 NOISE_STREAM = 2
+WALLTYPE_STREAM = 3
 MISC_STREAM = 642
 
 
@@ -112,13 +123,16 @@ def conditions(set_name: str, index: int, gust: str | None = None) -> Conditions
     pump = (rng.uniform(-0.8, -0.5), rng.uniform(-0.3, 0.3), 0.0)
 
     facade_seed = _seed(code, index, FACADE_STREAM)
+    share = CURTAIN_SHARE.get(set_name, 0.0)
+    curtain = share > 0 and np.random.default_rng(_seed(code, index, WALLTYPE_STREAM)).random() < share
+    sampler = sample_curtain_facade if curtain else sample_facade
     return Conditions(
         set=set_name,
         index=index,
         seed=facade_seed,
         gust_seed=_seed(code, index, GUST_STREAM),
         noise_seed=_seed(code, index, NOISE_STREAM),
-        facade=sample_facade(facade_seed, harder=harder),
+        facade=sampler(facade_seed, harder=harder),
         gust_level=gust,
         glass_dropout=float(dropout),
         hose=Hose(grams_per_m=float(grams), pump_local=pump),
