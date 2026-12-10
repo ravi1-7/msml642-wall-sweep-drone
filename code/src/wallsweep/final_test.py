@@ -15,28 +15,37 @@ from pathlib import Path
 import numpy as np
 import pybullet
 
-from wallsweep.conditions import GUST_LEVELS, TEST_SET, conditions, final_test_flights, set_size
+from wallsweep.conditions import (
+    GUST_LEVELS,
+    HARDER_TEST_SET,
+    TEST_SET,
+    VAL_SET,
+    WALL_TYPES,
+    conditions,
+    final_test_flights,
+    set_size,
+)
 from wallsweep.controller import HAND_TUNED, Params
 from wallsweep.fly import fly
 from wallsweep.nsga import _git_hash, _quiet
 from wallsweep.validate import HAND, NAMES
 
-HARDER_SET = "harder"
+HARDER_SET = HARDER_TEST_SET
 CONTROLLERS = (("nsga", "fast"), ("nsga", "balanced"), ("nsga", "thorough"), ("random", "pick"))
 
 FLIGHT_FIELDS = (
-    "setting", *NAMES, "set", "wall", "gust", "coverage", "raw_coverage", "time", "T_max",
+    "setting", *NAMES, "set", "wall", "wall_type", "gust", "coverage", "raw_coverage", "time", "T_max",
     "time_ratio", "failure", "completed", "end_state", "min_standoff", "rms_standoff", "ledges",
     "run_s",
 )
 SUMMARY_FIELDS = (
-    "controller", "setting", "set", "gust", "flights", "fail", "coverage", "time_ratio", "time",
-    "done", "min_standoff",
+    "controller", "setting", "set", "wall_type", "gust", "flights", "fail", "coverage",
+    "coverage_no_crash", "time_ratio", "time", "done", "min_standoff",
 )
 
 
 def test_flights() -> list[tuple[str, int, str]]:
-    """(set, wall, gust) for the 300 test2 flights and the 50 harder flights."""
+    """(set, wall, gust) for the 300 test flights and the 50 harder flights."""
     out = [(c.set, c.index, c.gust_level) for c in final_test_flights()]
     out += [(HARDER_SET, i, conditions(HARDER_SET, i).gust_level)
             for i in range(set_size(HARDER_SET))]
@@ -47,7 +56,7 @@ def fly_one(job) -> dict:
     setting, x, set_name, index, gust = job
     cond = conditions(set_name, index, gust)
     base = {"setting": setting, **dict(zip(NAMES, map(float, x))), "set": set_name,
-            "wall": index, "gust": gust}
+            "wall": index, "wall_type": cond.wall_type, "gust": gust}
     t0 = time.perf_counter()
     try:
         f = fly(Params.from_vector(x), cond)
@@ -100,6 +109,7 @@ def read_flights(path: Path) -> list[dict]:
             continue
         seen.add(key)
         out.append({**r, "wall": int(r["wall"]), "coverage": float(r["coverage"]),
+                    "raw_coverage": float(r["raw_coverage"]),
                     "time": math.nan if r["time"] in ("", "nan") else float(r["time"]),
                     "time_ratio": float(r["time_ratio"]), "completed": r["completed"] == "True",
                     "min_standoff": (math.nan if r["min_standoff"] in ("", "None")
@@ -107,13 +117,16 @@ def read_flights(path: Path) -> list[dict]:
     return out
 
 
-def group_row(controller: str, setting: str, set_name: str, gust: str, rows: list[dict]) -> dict:
+def group_row(controller: str, setting: str, set_name: str, gust: str, rows: list[dict],
+              wall_type: str = "all") -> dict:
     times = [r["time"] for r in rows if not math.isnan(r["time"])]
     close = [r["min_standoff"] for r in rows if not math.isnan(r["min_standoff"])]
+    ok = [r["raw_coverage"] for r in rows if not r["failure"]]
     return {
-        "controller": controller, "setting": setting, "set": set_name, "gust": gust,
-        "flights": len(rows), "fail": sum(bool(r["failure"]) for r in rows),
+        "controller": controller, "setting": setting, "set": set_name, "wall_type": wall_type,
+        "gust": gust, "flights": len(rows), "fail": sum(bool(r["failure"]) for r in rows),
         "coverage": float(np.mean([r["coverage"] for r in rows])),
+        "coverage_no_crash": float(np.mean(ok)) if ok else math.nan,
         "time_ratio": float(np.mean([r["time_ratio"] for r in rows])),
         "time": float(np.mean(times)) if times else math.nan,
         "done": sum(r["completed"] for r in rows),
@@ -135,6 +148,10 @@ def summarize(names: dict[str, str | None], flights: list[dict]) -> list[dict]:
                 sel = rows if g == "all" else [r for r in rows if r["gust"] == g]
                 if sel:
                     out.append(group_row(controller, setting, set_name, g, sel))
+            for t in WALL_TYPES:
+                sel = [r for r in rows if r.get("wall_type") == t]
+                if sel:
+                    out.append(group_row(controller, setting, set_name, "all", sel, t))
     return out
 
 
@@ -145,10 +162,10 @@ def report(names: dict[str, str | None], summary: list[dict]) -> None:
               f"{'mean s':>8}{'done':>6}{'closest':>9}")
         for controller, setting in names.items():
             if setting is None:
-                print(f"{controller:<15}missing (no pick on val2)")
+                print(f"{controller:<15}missing (no pick on {VAL_SET})")
                 continue
             s = next(r for r in summary if r["controller"] == controller and r["set"] == set_name
-                     and r["gust"] == "all")
+                     and r["gust"] == "all" and r["wall_type"] == "all")
             print(f"{controller:<15}{setting:<10}{s['fail']:>4}/{s['flights']:<3}"
                   f"{s['coverage']:>10.2%}{s['time_ratio']:>8.4f}{s['time']:>8.1f}{s['done']:>6}"
                   f"{s['min_standoff'] * 100:>7.1f}cm")
@@ -160,10 +177,23 @@ def report(names: dict[str, str | None], summary: list[dict]) -> None:
         cells = []
         for g in GUST_LEVELS:
             s = next(r for r in summary if r["controller"] == controller and r["set"] == TEST_SET
-                     and r["gust"] == g)
+                     and r["gust"] == g and r["wall_type"] == "all")
             cells.append(f"{s['fail']:>3}/{s['flights']:<3} {s['coverage']:>7.2%} "
                          f"{s['time_ratio']:.3f}")
         print(f"{controller:<15}" + "".join(f"{c:>26}" for c in cells))
+    for set_name in (TEST_SET, HARDER_SET):
+        print(f"\n{set_name} by wall type (failures, coverage without a crash, t/T)")
+        print(f"{'controller':<15}" + "".join(f"{t:>26}" for t in WALL_TYPES))
+        for controller, setting in names.items():
+            if setting is None:
+                continue
+            cells = []
+            for t in WALL_TYPES:
+                s = next((r for r in summary if r["controller"] == controller
+                          and r["set"] == set_name and r["wall_type"] == t), None)
+                cells.append("-" if s is None else f"{s['fail']:>3}/{s['flights']:<3} "
+                             f"{s['coverage_no_crash']:>7.2%} {s['time_ratio']:.3f}")
+            print(f"{controller:<15}" + "".join(f"{c:>26}" for c in cells))
 
 
 def run(val_dirs: dict[str, Path], out: Path, workers: int | None, resume: bool) -> None:
@@ -231,15 +261,15 @@ def run(val_dirs: dict[str, Path], out: Path, workers: int | None, resume: bool)
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
-        description="Fly the val2 picks and HAND_TUNED once on test2 (300 flights) and harder "
+        description=f"Fly the {VAL_SET} picks and HAND_TUNED once on {TEST_SET} (300 flights) and {HARDER_SET} "
                     "(50 flights), by the rule in docs/DECISIONS.md.")
-    ap.add_argument("--results", default="results", help="folder holding the val2 runs")
+    ap.add_argument("--results", default="results/round2", help="folder holding the validation runs")
     ap.add_argument("--out", help="output folder (default: <results>/final_test)")
     ap.add_argument("--workers", type=int, default=None, help="parallel flights (default: all cores)")
     ap.add_argument("--resume", action="store_true", help="finish an interrupted final test")
     a = ap.parse_args(argv)
     results = Path(a.results)
-    val_dirs = {m: results / f"val2_{m}_s0-1-2" for m in ("nsga", "random")}
+    val_dirs = {m: results / f"{VAL_SET}_{m}_s0-1-2" for m in ("nsga", "random")}
     missing = [str(d / "choice.json") for d in val_dirs.values() if not (d / "choice.json").exists()]
     if missing:
         sys.exit(f"not found: {', '.join(missing)}")

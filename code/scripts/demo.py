@@ -24,7 +24,7 @@ from gym_pybullet_drones.control.DSLPIDControl import DSLPIDControl
 from gym_pybullet_drones.utils.enums import DroneModel
 from gym_pybullet_drones.utils.utils import sync
 
-from wallsweep.conditions import SETS, TEST_SET, VAL_SET, conditions
+from wallsweep.conditions import HARDER_TEST_SET, SETS, TEST_SET, VAL_SET, conditions
 from wallsweep.estimator import StandoffKF
 from wallsweep.hose import Hose
 from wallsweep.world import CTRL_HZ, STANDOFF, FacadeAviary, Gusts, sample_facade
@@ -32,7 +32,7 @@ from wallsweep.world import CTRL_HZ, STANDOFF, FacadeAviary, Gusts, sample_facad
 BAND = (0.25, 0.35)
 SPEED = 0.25  # m/s along the scripted path
 STEP_UP = 0.30  # m between passes
-HELDOUT_SETS = (VAL_SET, TEST_SET, "harder")
+HELDOUT_SETS = (VAL_SET, TEST_SET, HARDER_TEST_SET)
 
 
 def add_heldout_flag(ap):

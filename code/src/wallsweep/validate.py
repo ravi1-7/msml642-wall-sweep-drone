@@ -245,7 +245,7 @@ def choose(method: str, summary: list[dict]) -> dict:
 
     return {
         "threshold": threshold,
-        "threshold_source": "hand_tuned mean val2 coverage in this run",
+        "threshold_source": f"hand_tuned mean {VAL_SET} coverage in this run",
         "n_candidates": len(cands),
         "pool": {"branch": pool_branch, "size": len(pool), "val_fail": pool[0]["val_fail"]},
         "picks": picks,
@@ -275,7 +275,7 @@ def report(summary: list[dict], choice: dict, n_walls: int) -> None:
               f"{s['status']}{'  <- ' + s['picks'] if s['picks'] else ''}")
     print()
     pool = choice["pool"]
-    print(f"threshold: hand-tuned val2 coverage {choice['threshold']:.4%}")
+    print(f"threshold: hand-tuned {VAL_SET} coverage {choice['threshold']:.4%}")
     print(f"pool: {pool['size']}/{choice['n_candidates']} settings ({pool['branch']}, "
           f"{pool['val_fail']} failures each)")
     for name, p in choice["picks"].items():
@@ -294,11 +294,11 @@ def report(summary: list[dict], choice: dict, n_walls: int) -> None:
     crashed = [s for s in cands if s["val_fail"] > 0]
     total = sum(s["val_fail"] for s in cands)
     print(f"train vs val failures: every Pareto setting had 0 failures on its 10 train flights; "
-          f"on val2 {len(crashed)}/{len(cands)} settings failed at least once, "
+          f"on {VAL_SET} {len(crashed)}/{len(cands)} settings failed at least once, "
           f"{total}/{len(cands) * n_walls} flights ({total / (len(cands) * n_walls):.1%}); "
           f"hand-tuned {hand['val_fail']}/{n_walls} ({hand['val_fail'] / n_walls:.1%})")
     for s in sorted(crashed, key=lambda s: -s["val_fail"]):
-        print(f"  {s['setting']}: 0/10 train, {s['val_fail']}/{n_walls} val2 "
+        print(f"  {s['setting']}: 0 search failures, {s['val_fail']}/{n_walls} {VAL_SET} "
               f"({s['val_fail'] / n_walls:.1%}), sweep_speed {s['sweep_speed']:.3f}, "
               f"vertical_step {s['vertical_step']:.3f}")
 
@@ -316,7 +316,7 @@ def is_provisional(seeds: list[int], walls: list[int] | None = None) -> bool:
 
 
 def default_out(results: Path, method: str, seeds: list[int]) -> Path:
-    tag = "val2_provisional" if is_provisional(seeds) else "val2"
+    tag = f"{VAL_SET}_provisional" if is_provisional(seeds) else VAL_SET
     return results / f"{tag}_{method}_s{'-'.join(map(str, sorted(set(seeds))))}"
 
 
@@ -393,16 +393,16 @@ def run(method: str, seeds: list[int], out: Path, workers: int | None, resume: b
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
-        description="Fly the pooled Pareto settings of one method and HAND_TUNED on the 50 val2 "
+        description=f"Fly the pooled Pareto settings of one method and HAND_TUNED on the 50 {VAL_SET} "
                     "walls and make the picks by the rule in docs/DECISIONS.md.")
     ap.add_argument("--method", choices=list(PICKS), required=True)
     ap.add_argument("--seeds", type=int, nargs="+", default=list(FINAL_SEEDS),
                     help="search seeds whose Pareto fronts are pooled (default: 0 1 2)")
     ap.add_argument("--workers", type=int, default=None, help="parallel flights (default: all cores)")
     ap.add_argument("--resume", action="store_true", help="continue a folder that already has flights")
-    ap.add_argument("--results", default="results", help="folder holding the search runs")
-    ap.add_argument("--out", help="output folder (default: <results>/val2_<method>_s0-1-2, or "
-                                  "<results>/val2_provisional_<method>_s<seeds> for fewer seeds)")
+    ap.add_argument("--results", default="results/round2", help="folder holding the search runs")
+    ap.add_argument("--out", help=f"output folder (default: <results>/{VAL_SET}_<method>_s0-1-2, or "
+                                  f"<results>/{VAL_SET}_provisional_<method>_s<seeds> for fewer seeds)")
     a = ap.parse_args(argv)
     results = Path(a.results)
     seeds = sorted(set(a.seeds))

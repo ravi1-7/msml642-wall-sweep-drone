@@ -34,12 +34,10 @@ from pathlib import Path
 import numpy as np
 import pybullet
 
-from wallsweep.conditions import TRAINING_WALLS, conditions
+from wallsweep.conditions import SEARCH_SET, SEARCH_WALLS, conditions
 from wallsweep.controller import BOUNDS, Params
 from wallsweep.fly import fly
 
-EXTRA_WALLS = ((5, "strong"), (6, "strong"), (7, "strong"), (8, "moderate"), (9, "none"))
-SEARCH_WALLS = TRAINING_WALLS + EXTRA_WALLS
 HV_REF = (0.0, 1.0)
 NAMES = Params.names()
 
@@ -60,7 +58,7 @@ GEN_FIELDS = (
 
 @cache
 def _wall(index: int, gust: str):
-    return conditions("train", index, gust)
+    return conditions(SEARCH_SET, index, gust)
 
 
 def _quiet():
@@ -303,17 +301,19 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--pop", type=int, default=40,
                     help="NSGA-II population, or random search batch size")
-    ap.add_argument("--gens", type=int, default=50, help="NSGA-II generations")
-    ap.add_argument("--n", type=int, default=2000, help="random search candidates")
+    ap.add_argument("--gens", type=int, default=41,
+                    help="NSGA-II generations (41 x 40 x 12 walls = 19,680 flights)")
+    ap.add_argument("--n", type=int, default=1640, help="random search candidates")
     ap.add_argument("--workers", type=int, default=None, help="parallel flights (default: all cores)")
-    ap.add_argument("--out", help="run folder (default: results/<algo>_s<seed>)")
+    ap.add_argument("--out", help="run folder (default: results/round2/<algo>_s<seed>)")
     a = ap.parse_args(argv)
 
-    out = Path(a.out or f"results/{a.algo}_s{a.seed}")
+    out = Path(a.out or f"results/round2/{a.algo}_s{a.seed}")
     config = {
         "algo": a.algo, "seed": a.seed, "pop": a.pop,
         "gens": a.gens if a.algo == "nsga" else None,
         "n": a.n if a.algo == "random" else a.pop * a.gens,
+        "set": SEARCH_SET,
         "walls": [list(w) for w in SEARCH_WALLS],
         "bounds": {k: list(v) for k, v in BOUNDS.items()},
         "hv_ref": list(HV_REF),

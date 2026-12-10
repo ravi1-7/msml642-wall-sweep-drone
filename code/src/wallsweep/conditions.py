@@ -14,6 +14,11 @@ Each set has its own set code and a fixed number of walls:
     dev_curtain: code 8, 100 walls. Glass curtain walls, for development.
     dev_curtain_harder: code 9, 50 walls. Glass curtain walls with sun fins, harder recipe, for
         development.
+    search2: code 10, 12 walls. Second-round search walls: 6 punched, 4 curtain, 2 curtain
+        with fins, each at a fixed gust level (SEARCH_WALLS).
+    val3: code 11, 50 walls. Second-round validation. Wall type by index mod 3.
+    test3: code 12, 100 walls. Held out. Second-round final test, every wall at all 3 gust levels.
+    harder2: code 13, 50 walls. Held out. Second-round harder test, harder recipe, strong gusts.
 
 Each wall gets independent seeds, drawn from np.random.SeedSequence([set_code, index,
 stream]) with stream 0 for the facade, 1 for the gusts, 2 for the sensor noise and 3 for the wall
@@ -48,15 +53,33 @@ SETS = {
     "test2": (7, 100),
     "dev_curtain": (8, 100),
     "dev_curtain_harder": (9, 50),
+    "search2": (10, 12),
+    "val3": (11, 50),
+    "test3": (12, 100),
+    "harder2": (13, 50),
 }
-VAL_SET = "val2"
-TEST_SET = "test2"
+# Second round (DECISIONS.md section 13).
+VAL_SET = "val3"
+TEST_SET = "test3"
+HARDER_TEST_SET = "harder2"
+SEARCH_SET = "search2"
 SET_CODE = {name: code for name, (code, _) in SETS.items()}
-HARDER_SETS = ("harder", "dev_harder", "dev_curtain_harder")
+HARDER_SETS = ("harder", "dev_harder", "dev_curtain_harder", "harder2")
 
-# Share of curtain walls per set. Sets not listed are punched-window walls only and never draw
-# a wall type, so their walls are exactly what they were before curtain walls existed.
+WALL_TYPES = ("punched", "curtain", "curtain_fins")
+# Share of curtain walls per set for the development sets (drawn from the wall-type stream;
+# curtain walls in a harder set get fins). Sets not listed and not below are punched only and
+# never draw a wall type, so their walls are exactly what they were before curtain walls existed.
 CURTAIN_SHARE = {"dev_curtain": 1.0, "dev_curtain_harder": 1.0}
+# Search walls: type by index, gust level fixed per wall.
+SEARCH_WALLS = (
+    (0, "none"), (1, "moderate"), (2, "moderate"), (3, "strong"), (4, "strong"), (5, "strong"),
+    (6, "none"), (7, "moderate"), (8, "strong"), (9, "strong"),
+    (10, "moderate"), (11, "strong"),
+)
+SEARCH_TYPES = ("punched",) * 6 + ("curtain",) * 4 + ("curtain_fins",) * 2
+# Validation and test sets: type by index mod 3, so each set is split evenly.
+TYPE_BY_INDEX_SETS = ("val3", "test3", "harder2")
 
 FACADE_STREAM = 0
 GUST_STREAM = 1
@@ -81,6 +104,7 @@ class Conditions:
     gust_level: str
     glass_dropout: float
     hose: Hose
+    wall_type: str = "punched"
 
     def make_env(self, gui: bool = False, ultrasound: bool = False) -> FacadeAviary:
         """A fresh simulator for this flight."""
@@ -105,6 +129,19 @@ def set_size(name: str) -> int:
     return SETS[name][1]
 
 
+def wall_type(set_name: str, index: int) -> str:
+    """punched, curtain or curtain_fins (DECISIONS.md sections 10 and 13)."""
+    code = SETS[set_name][0]
+    if set_name == SEARCH_SET:
+        return SEARCH_TYPES[index]
+    if set_name in TYPE_BY_INDEX_SETS:
+        return WALL_TYPES[index % 3]
+    share = CURTAIN_SHARE.get(set_name, 0.0)
+    if share > 0 and np.random.default_rng(_seed(code, index, WALLTYPE_STREAM)).random() < share:
+        return "curtain_fins" if set_name in HARDER_SETS else "curtain"
+    return "punched"
+
+
 def conditions(set_name: str, index: int, gust: str | None = None) -> Conditions:
     """Conditions for wall `index` of a set. `gust` overrides the set's gust level (the test2
     set is meant to be flown at all three)."""
@@ -124,19 +161,22 @@ def conditions(set_name: str, index: int, gust: str | None = None) -> Conditions
     pump = (rng.uniform(-0.8, -0.5), rng.uniform(-0.3, 0.3), 0.0)
 
     facade_seed = _seed(code, index, FACADE_STREAM)
-    share = CURTAIN_SHARE.get(set_name, 0.0)
-    curtain = share > 0 and np.random.default_rng(_seed(code, index, WALLTYPE_STREAM)).random() < share
-    sampler = sample_curtain_facade if curtain else sample_facade
+    kind = wall_type(set_name, index)
+    if kind == "punched":
+        facade = sample_facade(facade_seed, harder=harder)
+    else:
+        facade = sample_curtain_facade(facade_seed, harder=harder, fins=kind == "curtain_fins")
     return Conditions(
         set=set_name,
         index=index,
         seed=facade_seed,
         gust_seed=_seed(code, index, GUST_STREAM),
         noise_seed=_seed(code, index, NOISE_STREAM),
-        facade=sampler(facade_seed, harder=harder),
+        facade=facade,
         gust_level=gust,
         glass_dropout=float(dropout),
         hose=Hose(grams_per_m=float(grams), pump_local=pump),
+        wall_type=kind,
     )
 
 
@@ -156,11 +196,16 @@ def training_flights() -> list[Conditions]:
     return [conditions("train", i, g) for i, g in TRAINING_WALLS]
 
 
+def search_flights() -> list[Conditions]:
+    """The 12 search flights every second-round candidate flies (DECISIONS.md section 13)."""
+    return [conditions(SEARCH_SET, i, g) for i, g in SEARCH_WALLS]
+
+
 def val_flights() -> list[Conditions]:
-    """The 50 validation flights: every val2 wall at its own gust level."""
+    """The 50 validation flights: every validation wall at its own gust level."""
     return [conditions(VAL_SET, i) for i in range(set_size(VAL_SET))]
 
 
 def final_test_flights() -> list[Conditions]:
-    """The 300 final test flights: every test2 wall at every gust level."""
+    """The 300 final test flights: every test wall at every gust level."""
     return [conditions(TEST_SET, i, g) for i in range(set_size(TEST_SET)) for g in GUST_LEVELS]

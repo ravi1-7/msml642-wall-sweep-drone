@@ -187,10 +187,13 @@ def sample_facade(seed: int, harder: bool = False, flat: bool = False) -> Facade
     return f
 
 
-def sample_curtain_facade(seed: int, harder: bool = False) -> Facade:
+def sample_curtain_facade(seed: int, harder: bool = False, fins: bool | None = None) -> Facade:
     """Random glass curtain wall from a seed: flush glass panels between mullions, with a solid
-    spandrel band at the bottom, at each floor line and at the top. `harder` adds sun fins.
-    Same size and tilt ranges as sample_facade."""
+    spandrel band at the bottom, at each floor line and at the top. `fins` adds sun fins
+    (default: with `harder`, as for dev_curtain_harder). Same size and tilt ranges as
+    sample_facade."""
+    if fins is None:
+        fins = harder
     rng = np.random.default_rng(seed)
     W = 2.0 * rng.uniform(0.8, 1.2)
     H = 2.0 * rng.uniform(0.8, 1.2)
@@ -235,14 +238,14 @@ def sample_curtain_facade(seed: int, harder: bool = False) -> Facade:
                 Box.from_bounds("glass", (recess, T), (left + mw / 2, right - mw / 2), (zb, zt))
             )
 
-    if harder:
+    if fins:
         vertical, horizontal = rng.random() < 0.5, rng.random() < 0.5
         if not (vertical or horizontal):
             horizontal = True
-        if vertical:
+        if vertical:  # from the first inner floor line up (DECISIONS.md section 15)
             for x in xs[1:-1:2]:
                 d = rng.uniform(0.10, 0.20)
-                f.boxes.append(Box.from_bounds("fin", (-d, -md), (x - 0.01, x + 0.01), (0, H)))
+                f.boxes.append(Box.from_bounds("fin", (-d, -md), (x - 0.01, x + 0.01), (fh, H)))
         if horizontal:
             for k in range(1, nf):
                 d = rng.uniform(0.10, 0.20)
