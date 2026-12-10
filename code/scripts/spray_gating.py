@@ -21,9 +21,6 @@ from wallsweep.validate import val_conditions
 
 SETTINGS = {
     "hand_tuned": "HAND_TUNED from controller.py",
-    "nsga:s0:1813": "NSGA s0:1813, fast and thorough pick, provisional seed 0 val2",
-    "nsga:s0:1567": "NSGA s0:1567, balanced pick, provisional seed 0 val2",
-    "random:s0:1199": "random search s0:1199, pick, provisional seed 0 val2",
 }
 
 PRESETS = {
@@ -407,13 +404,13 @@ def plot(summary, names, path, error_model):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="Spray gating study: fly settings unchanged on val2 walls, record positions, and "
+        description="Spray gating study: fly settings unchanged on val3 walls, record positions, and "
                     "replay a window detector driving a diverter valve on top of each flight.")
     ap.add_argument("--settings", nargs="+", default=list(SETTINGS),
                     help="hand_tuned or method:s<seed>:<cand>, optionally =description")
     ap.add_argument("--walls", type=int, nargs="+", default=list(range(N_WALLS)))
     ap.add_argument("--workers", type=int, default=None)
-    ap.add_argument("--results", default="results")
+    ap.add_argument("--results", default="results/round2")
     ap.add_argument("--out", default="results/spray_gating")
     ap.add_argument("--reuse-logs", action="store_true", help="replay saved position logs instead of flying")
     ap.add_argument("--error-model", choices=ERROR_MODELS, default="correlated",
