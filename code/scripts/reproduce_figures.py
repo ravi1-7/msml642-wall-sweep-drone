@@ -109,29 +109,17 @@ def val_dir(results: Path, method: str) -> Path | None:
 def fronts(runs, results: Path, out: Path) -> None:
     vals = {m: val_dir(results, m) for m in METHODS}
     have_val = any(vals.values())
-    fig, ax = plt.subplots(figsize=(5.5, 4))
     front_rows = []
     for method, seeds in runs.items():
-        label, color = METHODS[method]
-        for k, (seed, d) in enumerate(sorted(seeds.items())):
-            pts = read_csv(d / "pareto.csv")
-            ax.scatter([float(p["f_time_ratio"]) for p in pts],
-                       [float(p["mean_coverage"]) for p in pts], color=color,
-                       marker=MARKERS[k % len(MARKERS)], s=22, label=f"{label}, seed {seed}")
-            for p in pts:
+        for seed, d in sorted(seeds.items()):
+            for p in read_csv(d / "pareto.csv"):
                 front_rows.append({"method": method, "seed": seed, "cand": int(p["cand"]),
                                    **{n: float(p[n]) for n in Params.names()},
                                    "search_coverage": float(p["mean_coverage"]),
                                    "search_time_ratio": float(p["f_time_ratio"]),
                                    "search_mean_time_s": float(p["mean_time"])})
-    ax.set_title("Pareto fronts on the search walls")
-    ax.set_xlabel("mean time / time limit")
-    ax.set_ylabel("mean window coverage")
-    ax.grid(alpha=0.3)
-    ax.legend(fontsize=8)
     if front_rows:
         write_csv(out / "tables" / "pareto_fronts.csv", front_rows)
-    save(fig, out / "fronts.png")
 
     if have_val:
         fig, ax = plt.subplots(figsize=(5.5, 4))
