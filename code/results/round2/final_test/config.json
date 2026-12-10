@@ -1,0 +1,80 @@
+{
+  "controllers": {
+    "hand_tuned": "hand_tuned",
+    "nsga_fast": "s2:1195",
+    "nsga_balanced": "s0:1502",
+    "nsga_thorough": "s0:381",
+    "random_pick": "s0:461"
+  },
+  "settings": {
+    "hand_tuned": {
+      "standoff_kp": 1.5,
+      "standoff_ki": 0.2,
+      "standoff_kd": 0.1,
+      "sweep_speed": 0.25,
+      "vertical_step": 0.08,
+      "sill_response": 0.2,
+      "yaw_trim_gain": 0.5,
+      "cmd_smoothing": 0.3,
+      "height_gain_scale": 0.2
+    },
+    "s2:1195": {
+      "standoff_kp": 1.4514802976973489,
+      "standoff_ki": 0.7024674126767397,
+      "standoff_kd": 0.40486235553430133,
+      "sweep_speed": 0.46704915334253494,
+      "vertical_step": 0.08984649177632928,
+      "sill_response": 0.26875525456725646,
+      "yaw_trim_gain": 0.6585947361063962,
+      "cmd_smoothing": 0.007347487936679636,
+      "height_gain_scale": 0.34051786268780826
+    },
+    "s0:1502": {
+      "standoff_kp": 0.8690869935145459,
+      "standoff_ki": 0.21174759558872527,
+      "standoff_kd": 0.3544846902690012,
+      "sweep_speed": 0.4822990283010447,
+      "vertical_step": 0.08665741284385685,
+      "sill_response": 0.2582532495210776,
+      "yaw_trim_gain": 0.4148305918348523,
+      "cmd_smoothing": 0.020230785441089437,
+      "height_gain_scale": 0.3709399914366287
+    },
+    "s0:381": {
+      "standoff_kp": 0.42486864349101616,
+      "standoff_ki": 0.31901114482681986,
+      "standoff_kd": 0.44105617810596737,
+      "sweep_speed": 0.41863219871483665,
+      "vertical_step": 0.0681415396728793,
+      "sill_response": 0.18610284153610532,
+      "yaw_trim_gain": 0.4114277566840569,
+      "cmd_smoothing": 0.009717220890890044,
+      "height_gain_scale": 0.06961213568332866
+    },
+    "s0:461": {
+      "standoff_kp": 1.2956400279357747,
+      "standoff_ki": 0.6471286617449634,
+      "standoff_kd": 0.416469393782368,
+      "sweep_speed": 0.4554136547663937,
+      "vertical_step": 0.07699258584854579,
+      "sill_response": 0.2516831143464521,
+      "yaw_trim_gain": 0.09449088032435538,
+      "cmd_smoothing": 0.48787944202328354,
+      "height_gain_scale": 0.2951455711141765
+    }
+  },
+  "choices": {
+    "nsga": "results/round2/val3_nsga_s0-1-2/choice.json",
+    "random": "results/round2/val3_random_s0-1-2/choice.json"
+  },
+  "choices_sha256": {
+    "nsga": "cf14afef394bc5a585fd99724499c523c74b0097b52228bbdf35185660376b1a",
+    "random": "5fcc83aba81d52f5bcaeb07298607015da940b77928db2f894ed637d1624be4d"
+  },
+  "sets": {
+    "test3": 300,
+    "harder2": 50
+  },
+  "git": "8b8f9c3",
+  "started": "2026-12-10T11:46:45"
+}

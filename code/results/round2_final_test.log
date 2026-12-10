@@ -1,0 +1,72 @@
+pybullet build time: Nov 12 2026 17:00:51
+flying 1750 final test flights (5 settings x 350 flights)
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+  100/1750 flights, 117 s
+  200/1750 flights, 214 s
+  300/1750 flights, 332 s
+  400/1750 flights, 420 s
+  500/1750 flights, 500 s
+  600/1750 flights, 577 s
+  700/1750 flights, 654 s
+  800/1750 flights, 735 s
+  900/1750 flights, 816 s
+  1000/1750 flights, 916 s
+  1100/1750 flights, 1013 s
+  1200/1750 flights, 1117 s
+  1300/1750 flights, 1212 s
+  1400/1750 flights, 1308 s
+  1500/1750 flights, 1383 s
+  1600/1750 flights, 1461 s
+  1700/1750 flights, 1543 s
+  1750/1750 flights, 1577 s
+
+test3 (300 flights per controller)
+controller     setting       fail  coverage     t/T  mean s  done  closest
+hand_tuned     hand_tuned  13/300    94.67%  0.9116   245.4   287    6.2cm
+nsga_fast      s2:1195      6/300    96.20%  0.6151   165.3   294    6.6cm
+nsga_balanced  s0:1502      1/300    97.52%  0.6622   177.9   299    6.7cm
+nsga_thorough  s0:381       5/300    97.39%  0.8710   234.1   295    8.0cm
+random_pick    s0:461       9/300    95.95%  0.7143   192.2   291    7.5cm
+
+harder2 (50 flights per controller)
+controller     setting       fail  coverage     t/T  mean s  done  closest
+hand_tuned     hand_tuned   7/50     84.09%  0.8999   250.8    43    7.6cm
+nsga_fast      s2:1195      6/50     83.93%  0.6362   178.6    44    7.8cm
+nsga_balanced  s0:1502      2/50     93.03%  0.6441   178.7    48   11.7cm
+nsga_thorough  s0:381       4/50     89.97%  0.8477   236.4    46   11.2cm
+random_pick    s0:461       8/50     81.38%  0.7338   206.2    42    7.6cm
+
+test3 by gust level (failures, coverage, t/T)
+controller                           none                  moderate                    strong
+hand_tuned            0/100  98.73% 0.904       1/100  98.02% 0.909      12/100  87.28% 0.922
+nsga_fast             1/100  97.67% 0.612       0/100  98.70% 0.608       5/100  92.24% 0.625
+nsga_balanced         1/100  97.04% 0.673       0/100  98.04% 0.661       0/100  97.47% 0.652
+nsga_thorough         3/100  96.39% 0.879       0/100  99.05% 0.871       2/100  96.72% 0.863
+random_pick           1/100  97.88% 0.710       0/100  99.34% 0.705       8/100  90.62% 0.728
+
+test3 by wall type (failures, coverage without a crash, t/T)
+controller                        punched                   curtain              curtain_fins
+hand_tuned            4/102  99.05% 0.890       2/99   98.53% 0.941       7/99   99.32% 0.904
+nsga_fast             0/102  98.22% 0.599       0/99   98.26% 0.628       6/99   98.01% 0.619
+nsga_balanced         0/102  98.04% 0.652       0/99   98.33% 0.686       1/99   97.15% 0.649
+nsga_thorough         1/102  99.23% 0.851       0/99   99.03% 0.903       4/99   98.83% 0.860
+random_pick           3/102  99.31% 0.707       0/99   98.98% 0.727       6/99   98.42% 0.709
+
+harder2 by wall type (failures, coverage without a crash, t/T)
+controller                        punched                   curtain              curtain_fins
+hand_tuned            4/17   96.90% 0.870       0/17   98.34% 0.915       3/16   97.94% 0.916
+nsga_fast             2/17   94.42% 0.620       0/17   96.32% 0.603       4/16   95.25% 0.689
+nsga_balanced         1/17   96.67% 0.629       0/17   97.55% 0.663       1/16   96.43% 0.640
+nsga_thorough         3/17   98.20% 0.822       0/17   98.65% 0.876       1/16   96.46% 0.845
+random_pick           6/17   95.01% 0.764       0/17   97.93% 0.708       2/16   97.08% 0.729
+
+results in results/round2/final_test
