@@ -4,7 +4,7 @@
 **Course:** MSML 642 (Robotics), University of Maryland, Fall 2026
 **Repository:** https://github.com/ravi1-7/msml642-wall-sweep-drone
 
-**Graded version:** `TAG: v1.0-final, COMMIT: <fill in>`
+**Graded version:** tag `v1.0-final` (the commit hash is in the GitHub release notes)
 
 A simulated Crazyflie 2.1 nano drone cleans the windows of a building wall. It flies side to side in horizontal passes (a "sweep"), holds about 30 cm from the wall, and sprays only while it is in front of window glass. It knows only the wall's width and height and starts at the bottom left corner. It finds windows, sills, hoods, ledges, mullions and fins with its own range sensors as it goes. A small hand-written controller decides how it moves, and that controller has 9 tunable numbers. We tune those 9 numbers with NSGA-II, a multi-objective genetic algorithm, to clean as much glass as possible in as little time as possible with no crashes. We compare NSGA-II against random search and against our own hand-tuned numbers, on walls the tuning never saw. Everything runs in simulation (PyBullet through gym-pybullet-drones). There is no hardware.
 
