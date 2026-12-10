@@ -1,38 +1,45 @@
-"""Time simulated flights to size the NSGA-II run.
-
-Run: uv run python scripts/time_one_flight.py [--seconds 90] [--workers 12]
-"""
-
 import argparse
 import os
 import time
 from concurrent.futures import ProcessPoolExecutor
 
-from wallsweep.sim import hover
+from wallsweep.conditions import SEARCH_SET, SEARCH_WALLS, conditions
+from wallsweep.controller import HAND_TUNED
+from wallsweep.fly import fly
+from wallsweep.nsga import _quiet
 
-TOTAL_FLIGHTS = 40 * 5 * 50  # population x walls per candidate x generations
+POP = 40
+GENS = 41
 
 
-def one(seconds: float) -> float:
+def one(job) -> tuple[float, float]:
+    index, gust = job
     t = time.perf_counter()
-    hover(seconds)
-    return time.perf_counter() - t
+    f = fly(HAND_TUNED, conditions(SEARCH_SET, index, gust))
+    return time.perf_counter() - t, f.score.time
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("--seconds", type=float, default=90.0, help="simulated length of one flight")
+    p = argparse.ArgumentParser(description="Time hand-tuned flights on the search walls and "
+                                            "estimate a full search run.")
     p.add_argument("--workers", type=int, default=os.cpu_count())
+    p.add_argument("--walls", type=int, default=len(SEARCH_WALLS),
+                   help="how many of the search walls to fly")
     a = p.parse_args()
 
-    single = one(a.seconds)
-    print(f"one {a.seconds:.0f} s flight: {single:.2f} s wall-clock ({a.seconds / single:.0f}x real time)")
+    jobs = list(SEARCH_WALLS[: a.walls])
+    total = POP * len(SEARCH_WALLS) * GENS
 
-    n = a.workers * 2
+    single, sim_s = one(jobs[0])
+    print(f"one flight ({SEARCH_SET}[{jobs[0][0]}], {jobs[0][1]} gusts): {sim_s:.0f} s simulated "
+          f"in {single:.1f} s wall-clock")
+
     t = time.perf_counter()
-    with ProcessPoolExecutor(a.workers) as pool:
-        list(pool.map(one, [a.seconds] * n))
-    per_flight = (time.perf_counter() - t) / n
-    print(f"{a.workers} workers: {per_flight:.2f} s per flight on average")
-    print(f"full NSGA-II run ({TOTAL_FLIGHTS} flights): ~{TOTAL_FLIGHTS * per_flight / 3600:.1f} h "
-          f"(1 worker: ~{TOTAL_FLIGHTS * single / 3600:.1f} h)")
+    with ProcessPoolExecutor(a.workers, initializer=_quiet) as pool:
+        out = list(pool.map(one, jobs))
+    per_flight = (time.perf_counter() - t) / len(jobs)
+    mean_single = sum(w for w, _ in out) / len(out)
+    print(f"{len(jobs)} flights on {a.workers} workers: {per_flight:.2f} s per flight on average "
+          f"({mean_single:.1f} s each on one core)")
+    print(f"one full search run ({POP} x {len(SEARCH_WALLS)} walls x {GENS} generations = "
+          f"{total:,} flights): ~{total * per_flight / 3600:.1f} h on {a.workers} workers")
