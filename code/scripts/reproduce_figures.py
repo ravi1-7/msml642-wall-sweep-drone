@@ -49,7 +49,8 @@ def save(fig, path: Path) -> None:
     """Write the figure as PNG (for viewing) and PDF (vector, used in the report)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=150, bbox_inches="tight", metadata={"Software": None})
-    fig.savefig(path.with_suffix(".pdf"), bbox_inches="tight", metadata={"Creator": None, "Producer": None})
+    fig.savefig(path.with_suffix(".pdf"), bbox_inches="tight",
+                metadata={"Creator": None, "Producer": None, "CreationDate": None})
     plt.close(fig)
     print(f"wrote {path} and {path.with_suffix('.pdf').name}")
 

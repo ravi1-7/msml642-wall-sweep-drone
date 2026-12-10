@@ -334,7 +334,17 @@ uv run python scripts/demo.py --seed 5 --gust strong
 
 ## 7. Full reproduction
 
-All commands run from `code/`. Seeds are fixed, so the same command on the same code gives the same flights. A search folder that already exists is resumed by the exact same command, not overwritten, and the run refuses to continue if the settings differ (see [section 8](#8-checkpoints-and-saved-results)). The repository already holds `results/round2/nsga_s2` and `random_s2`, so to rerun them from scratch pass `--out` with a new folder, for example `--out results/rerun/nsga_s2`.
+All commands run from `code/`. Seeds are fixed, so the same command on the same code gives the same flights. A search folder that already exists is resumed by the exact same command, not overwritten, and the run refuses to continue if the settings differ (see [section 8](#8-checkpoints-and-saved-results)). The repository already holds every run in `results/round2/`, so to rerun one from scratch pass `--out` with a new folder, for example `--out results/rerun/nsga_s0`.
+
+**Which machine reproduces which run exactly.** The walls, gusts and sensor noise are drawn from seeds and are identical on every machine, but small floating-point differences between processor types make individual flights diverge after a while, so a flight is reproduced to the last digit only on the same kind of processor. The saved runs were made as follows:
+
+| Saved run | Machine |
+|---|---|
+| Search seed 0, both methods | Apple Silicon Mac (M-series) |
+| Search seed 1, both methods | Linux x86_64 (AWS EC2 `c7a.8xlarge`, AMD EPYC) |
+| Search seed 2, both methods; validation; final test | Apple Silicon Mac (M4) |
+
+On an Apple Silicon Mac, seed 0, seed 2, the validation and the final test reproduce exactly; seed 1 reproduces exactly on Linux x86_64. On any other machine the reruns give the same kind of result (similar hypervolume and fronts) but not identical flights. The figures and tables are rebuilt from the saved runs, so they are identical on every machine.
 
 ### 7.1 Hand-tuned baseline
 
