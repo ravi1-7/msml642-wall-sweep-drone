@@ -1,0 +1,55 @@
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+pybullet build time: Nov 10 2026 16:49:51
+gen   0  feasible  7/40  front   3  hv 0.1623  best cov 0.994  best t/T 0.836  253 s (0.53 s/flight)
+gen   1  feasible  7/40  front   2  hv 0.1627  best cov 0.995  best t/T 0.836  259 s (0.54 s/flight)
+gen   2  feasible 18/40  front   3  hv 0.1635  best cov 1.000  best t/T 0.836  270 s (0.56 s/flight)
+gen   3  feasible 25/40  front   6  hv 0.2888  best cov 1.000  best t/T 0.708  275 s (0.57 s/flight)
+gen   4  feasible 24/40  front   6  hv 0.2906  best cov 1.000  best t/T 0.708  263 s (0.55 s/flight)
+gen   5  feasible 30/40  front   8  hv 0.2912  best cov 1.000  best t/T 0.708  252 s (0.52 s/flight)
+gen   6  feasible 31/40  front  10  hv 0.3036  best cov 1.000  best t/T 0.695  241 s (0.50 s/flight)
+gen   7  feasible 35/40  front   9  hv 0.3223  best cov 1.000  best t/T 0.677  234 s (0.49 s/flight)
+gen   8  feasible 35/40  front  13  hv 0.3262  best cov 1.000  best t/T 0.673  235 s (0.49 s/flight)
+gen   9  feasible 32/40  front  15  hv 0.3263  best cov 1.000  best t/T 0.673  230 s (0.48 s/flight)
+gen  10  feasible 36/40  front  18  hv 0.3663  best cov 1.000  best t/T 0.631  224 s (0.47 s/flight)
+gen  11  feasible 36/40  front  21  hv 0.3677  best cov 1.000  best t/T 0.630  223 s (0.47 s/flight)
+gen  12  feasible 31/40  front  22  hv 0.3697  best cov 1.000  best t/T 0.629  221 s (0.46 s/flight)
+gen  13  feasible 35/40  front  16  hv 0.3704  best cov 1.000  best t/T 0.629  220 s (0.46 s/flight)
+gen  14  feasible 35/40  front  16  hv 0.3704  best cov 1.000  best t/T 0.629  220 s (0.46 s/flight)
+gen  15  feasible 35/40  front  14  hv 0.3728  best cov 1.000  best t/T 0.626  220 s (0.46 s/flight)
+gen  16  feasible 36/40  front  12  hv 0.3734  best cov 1.000  best t/T 0.626  217 s (0.45 s/flight)
+gen  17  feasible 35/40  front  12  hv 0.3804  best cov 1.000  best t/T 0.618  216 s (0.45 s/flight)
+gen  18  feasible 35/40  front  13  hv 0.3805  best cov 1.000  best t/T 0.618  211 s (0.44 s/flight)
+gen  19  feasible 36/40  front  13  hv 0.3805  best cov 1.000  best t/T 0.618  213 s (0.44 s/flight)
+gen  20  feasible 38/40  front  11  hv 0.3807  best cov 1.000  best t/T 0.618  214 s (0.45 s/flight)
+gen  21  feasible 32/40  front  11  hv 0.3966  best cov 1.000  best t/T 0.602  212 s (0.44 s/flight)
+gen  22  feasible 34/40  front  15  hv 0.3966  best cov 1.000  best t/T 0.602  217 s (0.45 s/flight)
+gen  23  feasible 33/40  front  16  hv 0.3967  best cov 1.000  best t/T 0.602  206 s (0.43 s/flight)
+gen  24  feasible 36/40  front  16  hv 0.3969  best cov 1.000  best t/T 0.602  213 s (0.44 s/flight)
+gen  25  feasible 36/40  front  19  hv 0.3970  best cov 1.000  best t/T 0.602  217 s (0.45 s/flight)
+gen  26  feasible 34/40  front  16  hv 0.3981  best cov 1.000  best t/T 0.601  213 s (0.44 s/flight)
+gen  27  feasible 36/40  front  17  hv 0.3981  best cov 1.000  best t/T 0.601  211 s (0.44 s/flight)
+gen  28  feasible 36/40  front   8  hv 0.3983  best cov 1.000  best t/T 0.601  211 s (0.44 s/flight)
+gen  29  feasible 31/40  front  10  hv 0.3988  best cov 1.000  best t/T 0.601  208 s (0.43 s/flight)
+gen  30  feasible 34/40  front  11  hv 0.4048  best cov 1.000  best t/T 0.594  207 s (0.43 s/flight)
+gen  31  feasible 34/40  front  11  hv 0.4076  best cov 1.000  best t/T 0.592  207 s (0.43 s/flight)
+gen  32  feasible 31/40  front  13  hv 0.4110  best cov 1.000  best t/T 0.588  204 s (0.43 s/flight)
+gen  33  feasible 36/40  front  12  hv 0.4110  best cov 1.000  best t/T 0.588  201 s (0.42 s/flight)
+gen  34  feasible 31/40  front  11  hv 0.4154  best cov 1.000  best t/T 0.584  194 s (0.40 s/flight)
+gen  35  feasible 33/40  front   7  hv 0.4227  best cov 1.000  best t/T 0.577  199 s (0.41 s/flight)
+gen  36  feasible 30/40  front   8  hv 0.4255  best cov 1.000  best t/T 0.574  202 s (0.42 s/flight)
+gen  37  feasible 34/40  front  10  hv 0.4277  best cov 1.000  best t/T 0.572  200 s (0.42 s/flight)
+gen  38  feasible 36/40  front  12  hv 0.4278  best cov 1.000  best t/T 0.572  197 s (0.41 s/flight)
+gen  39  feasible 36/40  front  10  hv 0.4312  best cov 1.000  best t/T 0.568  198 s (0.41 s/flight)
+gen  40  feasible 32/40  front  13  hv 0.4387  best cov 1.000  best t/T 0.561  190 s (0.40 s/flight)
+done: 1640 candidates, 19680 flights, 1307 with no failures; results in results/round2/nsga_s0

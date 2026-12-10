@@ -1,0 +1,102 @@
+{
+  "algo": "random",
+  "seed": 0,
+  "pop": 40,
+  "gens": null,
+  "n": 1640,
+  "set": "search2",
+  "walls": [
+    [
+      0,
+      "none"
+    ],
+    [
+      1,
+      "moderate"
+    ],
+    [
+      2,
+      "moderate"
+    ],
+    [
+      3,
+      "strong"
+    ],
+    [
+      4,
+      "strong"
+    ],
+    [
+      5,
+      "strong"
+    ],
+    [
+      6,
+      "none"
+    ],
+    [
+      7,
+      "moderate"
+    ],
+    [
+      8,
+      "strong"
+    ],
+    [
+      9,
+      "strong"
+    ],
+    [
+      10,
+      "moderate"
+    ],
+    [
+      11,
+      "strong"
+    ]
+  ],
+  "bounds": {
+    "standoff_kp": [
+      0.3,
+      5.5
+    ],
+    "standoff_ki": [
+      0.0,
+      2.0
+    ],
+    "standoff_kd": [
+      0.0,
+      0.5
+    ],
+    "sweep_speed": [
+      0.1,
+      0.5
+    ],
+    "vertical_step": [
+      0.04,
+      0.09
+    ],
+    "sill_response": [
+      0.15,
+      0.28
+    ],
+    "yaw_trim_gain": [
+      0.0,
+      1.0
+    ],
+    "cmd_smoothing": [
+      0.0,
+      0.8
+    ],
+    "height_gain_scale": [
+      0.0,
+      0.5
+    ]
+  },
+  "hv_ref": [
+    0.0,
+    1.0
+  ],
+  "git": "ba6a211",
+  "started": "2026-12-10T01:20:22"
+}
