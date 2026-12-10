@@ -293,7 +293,7 @@ def report(summary: list[dict], choice: dict, n_walls: int) -> None:
     cands = [s for s in summary if s["setting"] != HAND]
     crashed = [s for s in cands if s["val_fail"] > 0]
     total = sum(s["val_fail"] for s in cands)
-    print(f"train vs val failures: every Pareto setting had 0 failures on its 10 train flights; "
+    print(f"search vs validation failures: every Pareto setting had 0 failures on its search flights; "
           f"on {VAL_SET} {len(crashed)}/{len(cands)} settings failed at least once, "
           f"{total}/{len(cands) * n_walls} flights ({total / (len(cands) * n_walls):.1%}); "
           f"hand-tuned {hand['val_fail']}/{n_walls} ({hand['val_fail'] / n_walls:.1%})")
