@@ -23,14 +23,8 @@ from wallsweep.validate import val_conditions
 from wallsweep.world import FacadeAviary
 from spray_gating import WindowDetector, resolve
 
-DEFAULT_SETTINGS = (
-    "hand_tuned",
-    "nsga:s0:1813=NSGA fast, final pooled val2",
-    "nsga:s0:1567=NSGA balanced, final pooled val2",
-    "nsga:s1:1886=NSGA thorough, final pooled val2",
-    "random:s1:994=Random, final pooled val2",
-)
-SAVED = {"nsga": "val2_nsga_s0-1-2", "random": "val2_random_s0-1-2"}
+DEFAULT_SETTINGS = ("hand_tuned",)
+SAVED = {"nsga": f"{VAL_SET}_nsga_s0-1-2", "random": f"{VAL_SET}_random_s0-1-2"}
 CHECK = ("coverage", "raw_coverage", "time", "T_max", "failure", "completed", "end_state",
          "min_standoff", "rms_standoff", "ledges")
 PRESET = "good"
@@ -123,10 +117,10 @@ class PairScorer(Scorer):
             env.spraying = keep
 
 
-def make_env(self, gui=False):
+def make_env(self, gui=False, ultrasound=False):
     return GatedAviary(self.facade, gusts=condmod.Gusts(self.gust_level, seed=self.gust_seed),
                        hose=self.hose, gui=gui, noise_seed=self.noise_seed,
-                       glass_dropout=self.glass_dropout)
+                       glass_dropout=self.glass_dropout, ultrasound=ultrasound)
 
 
 def job(args):
@@ -359,7 +353,7 @@ def fisher(a, n, b, m):
 def report(rows, names, tags):
     stats = paired(rows, names, tags)
     per = paired(rows, names, tags, by_setting=True)
-    print("\npaired per wall vs normal (a wall is one setting on one val2 wall; switch: flipped if "
+    print("\npaired per wall vs normal (a wall is one setting on one val3 wall; switch: flipped if "
           "any of its detector seeds flipped)")
     print(f"{'mode':<9}{'walls':>6}{'flipped':>9}{'per seed':>10}{'rate/flight':>13}"
           f"{'added':>7}{'rescued':>9}{'flt added':>11}{'flt rescued':>13}")
@@ -470,7 +464,7 @@ def run(pool, jobs, label):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="Spray push test: fly settings on val2 walls with the spray push always on while "
+        description="Spray push test: fly settings on val3 walls with the spray push always on while "
                     "spraying (normal), switched by the window detector (switch), and always on with "
                     "its force scaled by a tiny factor (control). Rows already in the output CSV are reused.")
     ap.add_argument("--settings", nargs="+", default=list(DEFAULT_SETTINGS))
@@ -481,7 +475,7 @@ def main(argv=None):
     ap.add_argument("--error-model", choices=("correlated", "independent"), default="correlated")
     ap.add_argument("--fresh", action="store_true", help="ignore rows already in the output CSV")
     ap.add_argument("--workers", type=int, default=None)
-    ap.add_argument("--results", default="results")
+    ap.add_argument("--results", default="results/round2")
     ap.add_argument("--out", default="results/push_test")
     a = ap.parse_args(argv)
     results = Path(a.results)
