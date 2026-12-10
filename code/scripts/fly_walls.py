@@ -28,7 +28,7 @@ import numpy as np
 from demo import add_heldout_flag, check_heldout
 
 from wallsweep.adapter import PID_HZ, SWEEP_HZ
-from wallsweep.conditions import SETS, conditions, training_flights
+from wallsweep.conditions import SETS, VAL_SET, conditions, training_flights
 from wallsweep.controller import HAND_TUNED, Params
 from wallsweep.fly import fly
 from wallsweep.scoring import CELL_M, FOOTPRINT_M, Scorer
@@ -37,8 +37,8 @@ DETECTORS = ("perfect", "good", "poor")
 GREEN = (0.1, 0.75, 0.2, 1.0)
 RED = (0.9, 0.1, 0.1, 0.35)
 SQUARE_GAP_M = 0.003
-RESULTS = Path(__file__).resolve().parents[1] / "results"
-CHOICES = {"nsga": ("val2_nsga_s0-1-2", "fast", "NSGA fast"), "random": ("val2_random_s0-1-2", "pick", "random search")}
+RESULTS = Path(__file__).resolve().parents[1] / "results" / "round2"
+CHOICES = {"nsga": (f"{VAL_SET}_nsga_s0-1-2", "fast", "NSGA fast"), "random": (f"{VAL_SET}_random_s0-1-2", "pick", "random search")}
 FOLLOW_DIST_M = 1.4
 FOLLOW_YAW_DEG = 20.0
 FOLLOW_PITCH_DEG = -10.0
@@ -358,7 +358,7 @@ def main():
     ap.add_argument("--show-waste", action="store_true",
                     help="with --spray-glass-only: paint liquid that lands on non-glass surfaces faint red")
     ap.add_argument("--controller", choices=["hand", "nsga", "random"], default="hand",
-                    help="hand-tuned, NSGA fast s0:1813 or random search s1:994 (from the pooled val2 choice.json)")
+                    help="hand-tuned, NSGA-II fast pick or random search pick (from the pooled val3 choice.json)")
     ap.add_argument("--camera", choices=["follow", "fixed"], default="follow",
                     help="with --gui: follow the drone along the wall, or show the whole wall from the front")
     ap.add_argument("--record", metavar="PATH.mp4",
