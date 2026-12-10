@@ -1,0 +1,50 @@
+{
+  "method": "random",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "provisional": false,
+  "threshold": 0.9522311086516253,
+  "threshold_source": "hand_tuned mean val3 coverage in this run",
+  "n_candidates": 24,
+  "pool": {
+    "branch": "fewest_failures",
+    "size": 1,
+    "val_fail": 1
+  },
+  "picks": {
+    "pick": {
+      "setting": "s0:461",
+      "seed": 0,
+      "cand": 461,
+      "params": {
+        "standoff_kp": 1.2956400279357747,
+        "standoff_ki": 0.6471286617449634,
+        "standoff_kd": 0.416469393782368,
+        "sweep_speed": 0.4554136547663937,
+        "vertical_step": 0.07699258584854579,
+        "sill_response": 0.2516831143464521,
+        "yaw_trim_gain": 0.09449088032435538,
+        "cmd_smoothing": 0.48787944202328354,
+        "height_gain_scale": 0.2951455711141765
+      },
+      "val_fail": 1,
+      "val_coverage": 0.9545356637817338,
+      "val_time_ratio": 0.6949888407844625,
+      "val_time": 188.6800550580787,
+      "val_done": 49,
+      "branch": "threshold_met",
+      "seconds_choice": "s0:461",
+      "seconds_agrees": true
+    }
+  },
+  "hand_tuned": {
+    "val_fail": 2,
+    "val_coverage": 0.9522311086516253,
+    "val_time_ratio": 0.8978637881607644,
+    "val_time": 243.92365505086065,
+    "val_done": 47
+  }
+}

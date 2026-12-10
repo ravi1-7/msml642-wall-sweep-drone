@@ -1,0 +1,178 @@
+pybullet build time: Nov 12 2026 17:00:51
+flying 2650 val3 flights (53 settings x 50 walls)
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+  50/2650 flights, 36 s
+  100/2650 flights, 58 s
+  150/2650 flights, 82 s
+  200/2650 flights, 106 s
+  250/2650 flights, 130 s
+  300/2650 flights, 153 s
+  350/2650 flights, 178 s
+  400/2650 flights, 205 s
+  450/2650 flights, 234 s
+  500/2650 flights, 264 s
+  550/2650 flights, 295 s
+  600/2650 flights, 327 s
+  650/2650 flights, 365 s
+  700/2650 flights, 406 s
+  750/2650 flights, 434 s
+  800/2650 flights, 462 s
+  850/2650 flights, 490 s
+  900/2650 flights, 520 s
+  950/2650 flights, 548 s
+  1000/2650 flights, 578 s
+  1050/2650 flights, 606 s
+  1100/2650 flights, 637 s
+  1150/2650 flights, 667 s
+  1200/2650 flights, 698 s
+  1250/2650 flights, 729 s
+  1300/2650 flights, 759 s
+  1350/2650 flights, 790 s
+  1400/2650 flights, 821 s
+  1450/2650 flights, 854 s
+  1500/2650 flights, 891 s
+  1550/2650 flights, 929 s
+  1600/2650 flights, 966 s
+  1650/2650 flights, 996 s
+  1700/2650 flights, 1025 s
+  1750/2650 flights, 1053 s
+  1800/2650 flights, 1081 s
+  1850/2650 flights, 1110 s
+  1900/2650 flights, 1140 s
+  1950/2650 flights, 1169 s
+  2000/2650 flights, 1200 s
+  2050/2650 flights, 1233 s
+  2100/2650 flights, 1265 s
+  2150/2650 flights, 1299 s
+  2200/2650 flights, 1333 s
+  2250/2650 flights, 1369 s
+  2300/2650 flights, 1404 s
+  2350/2650 flights, 1439 s
+  2400/2650 flights, 1476 s
+  2450/2650 flights, 1516 s
+  2500/2650 flights, 1556 s
+  2550/2650 flights, 1595 s
+  2600/2650 flights, 1636 s
+  2650/2650 flights, 1675 s
+setting       speed  vstep  tr cov  tr t/T  fail  val cov  val t/T   val s  done   dist  status
+hand_tuned    0.250  0.080       -       -  2/50   95.22%   0.8979   243.9    47      -  reference
+s1:1253       0.497  0.089   0.982   0.562  1/50   95.79%   0.5706   154.8    49      -  failures
+s2:1362       0.496  0.090   0.968   0.553  3/50   91.72%   0.5861   158.8    47      -  failures
+s1:1539       0.496  0.089   0.986   0.567  2/50   93.08%   0.5895   159.8    48      -  failures
+s2:1429       0.494  0.090   0.989   0.566  3/50   92.48%   0.5920   160.7    47      -  failures
+s1:705        0.498  0.089   0.996   0.588  1/50   96.64%   0.5930   160.8    49      -  failures
+s2:1335       0.491  0.090   0.996   0.587  2/50   94.11%   0.5930   160.4    48      -  failures
+s0:1423       0.499  0.090   0.996   0.580  1/50   96.80%   0.5932   160.8    49      -  failures
+s2:789        0.491  0.090   0.994   0.576  3/50   92.36%   0.5943   161.1    47      -  failures
+s1:896        0.498  0.089   0.998   0.592  1/50   96.52%   0.5948   161.3    49      -  failures
+s0:1619       0.500  0.090   0.981   0.567  3/50   92.62%   0.5964   161.3    47      -  failures
+s1:1466       0.494  0.089   0.990   0.571  3/50   90.68%   0.5969   161.7    47      -  failures
+s2:1398       0.485  0.090   0.996   0.584  3/50   92.06%   0.5976   161.7    47      -  failures
+s1:1484       0.498  0.089   0.996   0.576  3/50   91.55%   0.5988   162.4    47      -  failures
+s1:1100       0.498  0.089   0.993   0.574  3/50   91.89%   0.5996   162.3    47      -  failures
+s2:1195       0.467  0.090   0.997   0.606  0/50   99.00%   0.5997   162.5    50  0.604  pool  <- fast
+s2:739        0.490  0.090   0.991   0.573  3/50   92.86%   0.6023   163.2    47      -  failures
+s1:379        0.469  0.089   0.998   0.608  1/50   96.45%   0.6027   163.4    49      -  failures
+s1:1516       0.498  0.089   0.997   0.590  2/50   94.70%   0.6035   163.1    48      -  failures
+s1:1555       0.497  0.089   0.990   0.573  4/50   90.43%   0.6040   163.2    46      -  failures
+s2:647        0.491  0.090   0.979   0.562  5/50   87.91%   0.6040   163.5    45      -  failures
+s2:815        0.487  0.090   0.990   0.572  5/50   87.93%   0.6053   163.9    45      -  failures
+s0:1557       0.497  0.089   0.987   0.574  4/50   89.80%   0.6057   164.2    46      -  failures
+s1:955        0.498  0.089   0.996   0.584  4/50   89.93%   0.6058   164.2    46      -  failures
+s0:1598       0.497  0.090   0.984   0.568  5/50   87.97%   0.6058   164.3    45      -  failures
+s2:929        0.467  0.090   0.997   0.607  2/50   94.92%   0.6073   164.7    48      -  failures
+s2:1529       0.496  0.090   0.970   0.555  5/50   87.49%   0.6075   164.6    45      -  failures
+s2:1079       0.466  0.089   0.997   0.609  1/50   97.02%   0.6086   165.2    49      -  failures
+s2:1386       0.499  0.090   0.986   0.565  6/50   85.54%   0.6117   165.2    44      -  failures
+s1:1399       0.496  0.089   0.941   0.555  5/50   88.50%   0.6118   165.3    45      -  failures
+s1:1205       0.476  0.090   0.992   0.574  5/50   87.56%   0.6122   165.8    45      -  failures
+s2:1628       0.495  0.090   0.995   0.577  5/50   87.86%   0.6130   165.9    45      -  failures
+s2:1464       0.447  0.090   0.999   0.615  1/50   96.43%   0.6146   166.8    49      -  failures
+s1:1605       0.493  0.089   0.993   0.576  5/50   88.36%   0.6162   166.5    45      -  failures
+s0:1550       0.483  0.089   0.994   0.575  5/50   87.43%   0.6188   167.5    45      -  failures
+s0:1625       0.497  0.090   0.948   0.561  7/50   83.88%   0.6195   167.5    43      -  failures
+s0:1638       0.499  0.089   0.974   0.565  6/50   85.35%   0.6222   168.2    44      -  failures
+s2:887        0.496  0.090   0.986   0.563  7/50   84.06%   0.6261   168.8    43      -  failures
+s1:1267       0.481  0.090   0.999   0.631  2/50   93.37%   0.6396   173.0    48      -  failures
+s0:1502       0.482  0.087   0.997   0.654  0/50   98.61%   0.6554   177.7    50  1.024  pool  <- balanced
+s0:1526       0.482  0.089   0.997   0.628  4/50   90.79%   0.6603   178.8    46      -  failures
+s0:1407       0.484  0.087   0.998   0.662  1/50   96.91%   0.6622   179.4    49      -  failures
+s2:167        0.467  0.075   0.999   0.685  3/50   93.48%   0.6902   187.0    47      -  failures
+s0:1148       0.497  0.076   1.000   0.665  4/50   89.57%   0.6904   187.1    46      -  failures
+s2:556        0.467  0.075   1.000   0.698  2/50   94.65%   0.7014   190.1    48      -  failures
+s1:1013       0.440  0.078   1.000   0.703  1/50   96.91%   0.7058   191.4    49      -  failures
+s2:1370       0.470  0.075   1.000   0.710  2/50   95.39%   0.7085   192.0    48      -  failures
+s2:1051       0.467  0.075   1.000   0.688  4/50   91.19%   0.7087   192.0    46      -  failures
+s2:1374       0.467  0.075   0.999   0.686  4/50   89.78%   0.7145   193.5    46      -  failures
+s1:360        0.440  0.078   1.000   0.714  1/50   96.60%   0.7178   194.5    49      -  failures
+s1:1274       0.454  0.077   1.000   0.704  2/50   95.25%   0.7245   196.5    48      -  failures
+s0:1283       0.486  0.068   1.000   0.752  5/50   89.07%   0.7710   208.7    45      -  failures
+s0:381        0.419  0.068   1.000   0.859  0/50   99.59%   0.8508   231.0    50  1.000  pool  <- thorough
+
+threshold: hand-tuned val3 coverage 95.2231%
+pool: 3/52 settings (zero_failures, 0 failures each)
+fast: s2:1195 (0 failures, coverage 99.00%, time ratio 0.5997, 162.5 s) [threshold_met]
+thorough: s0:381 (0 failures, coverage 99.59%, time ratio 0.8508, 231.0 s) [highest_coverage]
+balanced: s0:1502 (0 failures, coverage 98.61%, time ratio 0.6554, 177.7 s) [lowest_distance]
+
+search vs validation failures: every Pareto setting had 0 failures on its search flights; on val3 49/52 settings failed at least once, 160/2600 flights (6.2%); hand-tuned 2/50 (4.0%)
+  s0:1625: 0 search failures, 7/50 val3 (14.0%), sweep_speed 0.497, vertical_step 0.090
+  s2:887: 0 search failures, 7/50 val3 (14.0%), sweep_speed 0.496, vertical_step 0.090
+  s0:1638: 0 search failures, 6/50 val3 (12.0%), sweep_speed 0.499, vertical_step 0.089
+  s2:1386: 0 search failures, 6/50 val3 (12.0%), sweep_speed 0.499, vertical_step 0.090
+  s0:1598: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.497, vertical_step 0.090
+  s0:1550: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.483, vertical_step 0.089
+  s0:1283: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.486, vertical_step 0.068
+  s1:1399: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.496, vertical_step 0.089
+  s1:1205: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.476, vertical_step 0.090
+  s1:1605: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.493, vertical_step 0.089
+  s2:1529: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.496, vertical_step 0.090
+  s2:647: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.491, vertical_step 0.090
+  s2:815: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.487, vertical_step 0.090
+  s2:1628: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.495, vertical_step 0.090
+  s0:1557: 0 search failures, 4/50 val3 (8.0%), sweep_speed 0.497, vertical_step 0.089
+  s0:1526: 0 search failures, 4/50 val3 (8.0%), sweep_speed 0.482, vertical_step 0.089
+  s0:1148: 0 search failures, 4/50 val3 (8.0%), sweep_speed 0.497, vertical_step 0.076
+  s1:1555: 0 search failures, 4/50 val3 (8.0%), sweep_speed 0.497, vertical_step 0.089
+  s1:955: 0 search failures, 4/50 val3 (8.0%), sweep_speed 0.498, vertical_step 0.089
+  s2:1374: 0 search failures, 4/50 val3 (8.0%), sweep_speed 0.467, vertical_step 0.075
+  s2:1051: 0 search failures, 4/50 val3 (8.0%), sweep_speed 0.467, vertical_step 0.075
+  s0:1619: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.500, vertical_step 0.090
+  s1:1466: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.494, vertical_step 0.089
+  s1:1100: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.498, vertical_step 0.089
+  s1:1484: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.498, vertical_step 0.089
+  s2:1362: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.496, vertical_step 0.090
+  s2:1429: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.494, vertical_step 0.090
+  s2:739: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.490, vertical_step 0.090
+  s2:789: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.491, vertical_step 0.090
+  s2:1398: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.485, vertical_step 0.090
+  s2:167: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.467, vertical_step 0.075
+  s1:1539: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.496, vertical_step 0.089
+  s1:1516: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.498, vertical_step 0.089
+  s1:1267: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.481, vertical_step 0.090
+  s1:1274: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.454, vertical_step 0.077
+  s2:1335: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.491, vertical_step 0.090
+  s2:929: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.467, vertical_step 0.090
+  s2:556: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.467, vertical_step 0.075
+  s2:1370: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.470, vertical_step 0.075
+  s0:1423: 0 search failures, 1/50 val3 (2.0%), sweep_speed 0.499, vertical_step 0.090
+  s0:1407: 0 search failures, 1/50 val3 (2.0%), sweep_speed 0.484, vertical_step 0.087
+  s1:1253: 0 search failures, 1/50 val3 (2.0%), sweep_speed 0.497, vertical_step 0.089
+  s1:705: 0 search failures, 1/50 val3 (2.0%), sweep_speed 0.498, vertical_step 0.089
+  s1:896: 0 search failures, 1/50 val3 (2.0%), sweep_speed 0.498, vertical_step 0.089
+  s1:379: 0 search failures, 1/50 val3 (2.0%), sweep_speed 0.469, vertical_step 0.089
+  s1:1013: 0 search failures, 1/50 val3 (2.0%), sweep_speed 0.440, vertical_step 0.078
+  s1:360: 0 search failures, 1/50 val3 (2.0%), sweep_speed 0.440, vertical_step 0.078
+  s2:1079: 0 search failures, 1/50 val3 (2.0%), sweep_speed 0.466, vertical_step 0.089
+  s2:1464: 0 search failures, 1/50 val3 (2.0%), sweep_speed 0.447, vertical_step 0.090
+
+results in results/round2/val3_nsga_s0-1-2

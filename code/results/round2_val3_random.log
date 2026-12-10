@@ -1,0 +1,95 @@
+pybullet build time: Nov 12 2026 17:00:51
+flying 1250 val3 flights (25 settings x 50 walls)
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+pybullet build time: Nov 12 2026 17:00:51
+  50/1250 flights, 55 s
+  100/1250 flights, 90 s
+  150/1250 flights, 126 s
+  200/1250 flights, 160 s
+  250/1250 flights, 198 s
+  300/1250 flights, 240 s
+  350/1250 flights, 288 s
+  400/1250 flights, 342 s
+  450/1250 flights, 374 s
+  500/1250 flights, 408 s
+  550/1250 flights, 445 s
+  600/1250 flights, 480 s
+  650/1250 flights, 518 s
+  700/1250 flights, 561 s
+  750/1250 flights, 611 s
+  800/1250 flights, 664 s
+  850/1250 flights, 696 s
+  900/1250 flights, 731 s
+  950/1250 flights, 765 s
+  1000/1250 flights, 803 s
+  1050/1250 flights, 846 s
+  1100/1250 flights, 895 s
+  1150/1250 flights, 951 s
+  1200/1250 flights, 1009 s
+  1250/1250 flights, 1069 s
+setting       speed  vstep  tr cov  tr t/T  fail  val cov  val t/T   val s  done   dist  status
+hand_tuned    0.250  0.080       -       -  2/50   95.22%   0.8979   243.9    47      -  reference
+s2:670        0.498  0.089   0.978   0.587  2/50   94.08%   0.5983   162.0    48      -  failures
+s1:994        0.497  0.087   0.992   0.595  2/50   93.21%   0.5997   162.5    48      -  failures
+s2:621        0.486  0.090   0.971   0.575  5/50   88.66%   0.6101   164.7    45      -  failures
+s2:1260       0.463  0.088   0.992   0.603  3/50   92.58%   0.6167   167.0    47      -  failures
+s1:768        0.491  0.089   0.981   0.573  5/50   87.81%   0.6178   166.9    45      -  failures
+s0:169        0.493  0.088   0.976   0.586  5/50   88.82%   0.6226   168.2    45      -  failures
+s0:371        0.493  0.083   0.981   0.621  3/50   92.23%   0.6274   169.9    47      -  failures
+s0:957        0.467  0.084   0.991   0.629  5/50   88.63%   0.6598   178.4    45      -  failures
+s2:334        0.461  0.089   0.944   0.571 10/50   77.85%   0.6618   179.3    40      -  failures
+s1:764        0.459  0.080   0.997   0.660  3/50   92.58%   0.6705   181.8    47      -  failures
+s0:1484       0.484  0.077   0.993   0.666  3/50   92.76%   0.6767   183.4    47      -  failures
+s0:461        0.455  0.077   0.999   0.699  1/50   95.45%   0.6950   188.7    49      -  pool  <- pick
+s1:1478       0.391  0.087   0.993   0.645  9/50   80.78%   0.7054   190.4    41      -  failures
+s2:281        0.456  0.077   0.998   0.689  3/50   93.21%   0.7056   191.3    47      -  failures
+s1:1259       0.493  0.077   0.993   0.653 10/50   78.59%   0.7114   193.3    40      -  failures
+s0:709        0.382  0.074   0.999   0.790  2/50   95.29%   0.7843   212.9    48      -  failures
+s1:1423       0.353  0.078   0.997   0.751  7/50   85.38%   0.7854   212.9    43      -  failures
+s2:511        0.258  0.090   0.999   0.810  3/50   92.86%   0.8109   220.3    47      -  failures
+s1:1108       0.450  0.060   0.999   0.849  3/50   93.21%   0.8350   226.5    47      -  failures
+s2:594        0.335  0.060   0.999   0.952  5/50   89.58%   0.9495   257.8    40      -  failures
+s2:1566       0.265  0.072   0.999   0.968  2/50   95.27%   0.9525   258.7    37      -  failures
+s1:747        0.486  0.049   1.000   0.977  2/50   95.20%   0.9648   261.9    27      -  failures
+s0:827        0.458  0.051   1.000   0.973  5/50   89.06%   0.9674   262.5    30      -  failures
+s2:11         0.345  0.054   1.000   0.996  4/50   91.36%   0.9935   269.7    15      -  failures
+
+threshold: hand-tuned val3 coverage 95.2231%
+pool: 1/24 settings (fewest_failures, 1 failures each)
+pick: s0:461 (1 failures, coverage 95.45%, time ratio 0.6950, 188.7 s) [threshold_met]
+
+search vs validation failures: every Pareto setting had 0 failures on its search flights; on val3 24/24 settings failed at least once, 102/1200 flights (8.5%); hand-tuned 2/50 (4.0%)
+  s1:1259: 0 search failures, 10/50 val3 (20.0%), sweep_speed 0.493, vertical_step 0.077
+  s2:334: 0 search failures, 10/50 val3 (20.0%), sweep_speed 0.461, vertical_step 0.089
+  s1:1478: 0 search failures, 9/50 val3 (18.0%), sweep_speed 0.391, vertical_step 0.087
+  s1:1423: 0 search failures, 7/50 val3 (14.0%), sweep_speed 0.353, vertical_step 0.078
+  s0:169: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.493, vertical_step 0.088
+  s0:957: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.467, vertical_step 0.084
+  s0:827: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.458, vertical_step 0.051
+  s1:768: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.491, vertical_step 0.089
+  s2:621: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.486, vertical_step 0.090
+  s2:594: 0 search failures, 5/50 val3 (10.0%), sweep_speed 0.335, vertical_step 0.060
+  s2:11: 0 search failures, 4/50 val3 (8.0%), sweep_speed 0.345, vertical_step 0.054
+  s0:371: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.493, vertical_step 0.083
+  s0:1484: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.484, vertical_step 0.077
+  s1:764: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.459, vertical_step 0.080
+  s1:1108: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.450, vertical_step 0.060
+  s2:1260: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.463, vertical_step 0.088
+  s2:281: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.456, vertical_step 0.077
+  s2:511: 0 search failures, 3/50 val3 (6.0%), sweep_speed 0.258, vertical_step 0.090
+  s0:709: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.382, vertical_step 0.074
+  s1:994: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.497, vertical_step 0.087
+  s1:747: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.486, vertical_step 0.049
+  s2:670: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.498, vertical_step 0.089
+  s2:1566: 0 search failures, 2/50 val3 (4.0%), sweep_speed 0.265, vertical_step 0.072
+  s0:461: 0 search failures, 1/50 val3 (2.0%), sweep_speed 0.455, vertical_step 0.077
+
+results in results/round2/val3_random_s0-1-2
