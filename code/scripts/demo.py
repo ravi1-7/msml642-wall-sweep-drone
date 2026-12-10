@@ -1,7 +1,8 @@
 """Watch the simulated world: a random facade, the drone's sensor rays, gusts and the hose.
 
 The drone follows a fixed, scripted side-to-side path 30 cm from the wall. This is NOT the
-sweep controller (that is phase 2); it just shows the world the controller will face.
+sweep controller; it just shows the world the controller faces. To watch the sweep controller,
+use scripts/fly_walls.py --gui.
 Green trail = inside the 25-35 cm band (spraying), red = outside it. The band is judged from
 the Kalman filter's wall-distance estimate, which rides through glass dropouts.
 
