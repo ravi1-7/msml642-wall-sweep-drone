@@ -394,7 +394,7 @@ def run(method: str, seeds: list[int], out: Path, workers: int | None, resume: b
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         description=f"Fly the pooled Pareto settings of one method and HAND_TUNED on the 50 {VAL_SET} "
-                    "walls and make the picks by the rule in docs/DECISIONS.md.")
+                    "walls and make the picks by the selection rule (README section 2.7).")
     ap.add_argument("--method", choices=list(PICKS), required=True)
     ap.add_argument("--seeds", type=int, nargs="+", default=list(FINAL_SEEDS),
                     help="search seeds whose Pareto fronts are pooled (default: 0 1 2)")

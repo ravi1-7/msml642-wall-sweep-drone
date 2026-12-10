@@ -262,7 +262,7 @@ def run(val_dirs: dict[str, Path], out: Path, workers: int | None, resume: bool)
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         description=f"Fly the {VAL_SET} picks and HAND_TUNED once on {TEST_SET} (300 flights) and {HARDER_SET} "
-                    "(50 flights), by the rule in docs/DECISIONS.md.")
+                    "(50 flights).")
     ap.add_argument("--results", default="results/round2", help="folder holding the validation runs")
     ap.add_argument("--out", help="output folder (default: <results>/final_test)")
     ap.add_argument("--workers", type=int, default=None, help="parallel flights (default: all cores)")

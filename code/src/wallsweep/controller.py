@@ -61,7 +61,7 @@ COASTING_FACTOR = 0.5
 CLIMB_BACKOFF = 0.04
 GUARD_M = 0.15  # any surface closer than this on the front sensor: back away (= lowest sill_response)
 GUARD_SPEED = 0.10
-# Recovery move and ultrasound gap filling (DECISIONS.md section 12, revised).
+# Recovery move and ultrasound gap filling.
 LOST_CREEP_S = 1.0  # lost this long while sweeping or climbing: recover
 CREEP_SPEED = 0.05  # forward, towards a surface seen 0.60 to 2.0 m ahead
 CREEP_MAX = 0.80  # at most this far forward per lost spell

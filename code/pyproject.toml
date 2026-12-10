@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "NSGA-II tuning of a Crazyflie sweep controller for wall cleaning (MSML642, Group 10)"
 readme = "README.md"
 authors = [
-    { name = "Ravichandra Parvatham", email = "ravip@umd.edu" },
+    { name = "Ravichandra Parvatham" },
     { name = "Akhil Kambhatla" },
 ]
 requires-python = ">=3.12,<3.13"

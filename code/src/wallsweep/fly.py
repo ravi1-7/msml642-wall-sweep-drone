@@ -48,8 +48,8 @@ def fly(params: Params, cond: Conditions, gui: bool = False, trace: bool = False
 
     `on_sweep_step(env, t, action, estimate)` is called after every sweep step, for example to
     draw the flight in the simulator window. `ultrasound` and `recovery` switch the forward
-    ultrasound sensor and the controller's recovery move (DECISIONS.md section 12); both are on
-    since the second round (section 13). Pass False for both to fly as in the first round."""
+    ultrasound sensor and the controller's recovery move; both are on
+    since the second round. Pass False for both to fly as in the first round."""
     env = cond.make_env(gui=gui, ultrasound=ultrasound)
     try:
         return _fly(params, cond, env, trace, on_sweep_step, ultrasound, recovery)

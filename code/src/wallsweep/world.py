@@ -63,7 +63,7 @@ RAY_DIRS = {
     "up": np.array([0.0, 0.0, 1.0]),
 }
 
-# Forward ultrasound (DECISIONS.md section 12): a 10 degree cone around the front direction,
+# Forward ultrasound: a 10 degree cone around the front direction,
 # nearest echo wins, reflects off glass, 0.05 to 2.0 m.
 ULTRA_HALF_ANGLE = math.radians(10.0)
 ULTRA_MIN, ULTRA_MAX = 0.05, 2.0
@@ -242,7 +242,7 @@ def sample_curtain_facade(seed: int, harder: bool = False, fins: bool | None = N
         vertical, horizontal = rng.random() < 0.5, rng.random() < 0.5
         if not (vertical or horizontal):
             horizontal = True
-        if vertical:  # from the first inner floor line up (DECISIONS.md section 15)
+        if vertical:  # from the first inner floor line up
             for x in xs[1:-1:2]:
                 d = rng.uniform(0.10, 0.20)
                 f.boxes.append(Box.from_bounds("fin", (-d, -md), (x - 0.01, x + 0.01), (fh, H)))

@@ -58,7 +58,7 @@ SETS = {
     "test3": (12, 100),
     "harder2": (13, 50),
 }
-# Second round (DECISIONS.md section 13).
+# Second round.
 VAL_SET = "val3"
 TEST_SET = "test3"
 HARDER_TEST_SET = "harder2"
@@ -130,7 +130,7 @@ def set_size(name: str) -> int:
 
 
 def wall_type(set_name: str, index: int) -> str:
-    """punched, curtain or curtain_fins (DECISIONS.md sections 10 and 13)."""
+    """punched, curtain or curtain_fins."""
     code = SETS[set_name][0]
     if set_name == SEARCH_SET:
         return SEARCH_TYPES[index]
@@ -197,7 +197,7 @@ def training_flights() -> list[Conditions]:
 
 
 def search_flights() -> list[Conditions]:
-    """The 12 search flights every second-round candidate flies (DECISIONS.md section 13)."""
+    """The 12 search flights every second-round candidate flies."""
     return [conditions(SEARCH_SET, i, g) for i, g in SEARCH_WALLS]
 
 

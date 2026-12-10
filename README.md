@@ -4,9 +4,9 @@
 **Course:** MSML 642 (Robotics), University of Maryland, Fall 2026
 **Repository:** https://github.com/ravi1-7/msml642-wall-sweep-drone
 
-**Graded version:** tag `v1.0-final` (the commit hash is in the GitHub release notes)
+**Graded version:** tag `v1.0` (the commit hash is in the GitHub release notes)
 
-A simulated Crazyflie 2.1 nano drone cleans the windows of a building wall. It flies side to side in horizontal passes (a "sweep"), holds about 30 cm from the wall, and sprays only while it is in front of window glass. It knows only the wall's width and height and starts at the bottom left corner. It finds windows, sills, hoods, ledges, mullions and fins with its own range sensors as it goes. A small hand-written controller decides how it moves, and that controller has 9 tunable numbers. We tune those 9 numbers with NSGA-II, a multi-objective genetic algorithm, to clean as much glass as possible in as little time as possible with no crashes. We compare NSGA-II against random search and against our own hand-tuned numbers, on walls the tuning never saw. Everything runs in simulation (PyBullet through gym-pybullet-drones). There is no hardware.
+A simulated Crazyflie 2.1 nano drone cleans the windows of a building wall. It flies side to side in horizontal passes (a "sweep"), holds about 30 cm from the wall, and sprays while it sweeps; only window glass counts as cleaned. It knows only the wall's width and height and starts at the bottom left corner. It finds windows, sills, hoods, ledges, mullions and fins with its own range sensors as it goes. A small hand-written controller decides how it moves, and that controller has 9 tunable numbers. We tune those 9 numbers with NSGA-II, a multi-objective genetic algorithm, to clean as much glass as possible in as little time as possible with no crashes. We compare NSGA-II against random search and against our own hand-tuned numbers, on walls the tuning never saw. Everything runs in simulation (PyBullet through gym-pybullet-drones). There is no hardware.
 
 ---
 
@@ -167,6 +167,8 @@ The hand-tuned values were chosen by us by hand while flying development walls. 
 
 ### 2.5 Window-only spraying and wasted liquid
 
+Every reported result (search, validation and final test) uses the controller as tuned: the spray is on throughout SWEEP rows while the standoff is in the band, over glass and wall alike. Spraying only on glass is not part of the tuned controller or of the reported results; tuning the controller with glass-only spraying is future work (section 11). The tools below are an additional study on top of the tuned settings.
+
 The controller's spray flag is on during SWEEP rows, so by default liquid also lands on masonry between windows. We added a window detector (`WindowDetector` in `code/scripts/spray_gating.py`, with presets `perfect`, `good` and `poor` that differ in delay, missed windows and false alarms) that lets liquid reach the wall only while the drone is in front of glass. Wasted liquid is liquid sprayed onto non-glass surfaces. It is measured (as "liquid saved" by `spray_gating.py` and in the `fly_walls.py` printout) and can be painted red live with `--show-waste`. It is not part of the search objective or the score: the search optimizes coverage and time only, and gating only changes what is cleaned, not the score used for tuning.
 
 ### 2.6 Diverter valve or on/off spray
@@ -176,7 +178,7 @@ The spray jet pushes the drone away from the wall with a small force (0.003 N, `
 - **Diverter valve** (used by `spray_gating.py` and `fly_walls.py --spray-glass-only`): the pump and jet stay on and a valve sends the liquid either to the nozzle or back, so the push on the drone does not change and the tuned controller sees the same forces it was tuned with.
 - **On/off push** (`code/scripts/push_test.py`, mode `switch`): the jet turns on and off with the detector, so the push appears and disappears near window edges. `push_test.py` also flies mode `normal` (always on) and mode `control` (always on with the force scaled) to separate the effect of switching from the effect of force size.
 
-We use the diverter valve model because it keeps the flight dynamics identical to the tuned ones. Section 7.7 gives the commands for both studies.
+The window detector is an assumed sensor with stated delay and error rates, not a model of a real glass sensor. We use the diverter valve model in this study because it keeps the flight dynamics identical to the tuned ones. Section 7.7 gives the commands for both studies.
 
 ### 2.7 The search: NSGA-II and random search
 
@@ -185,7 +187,7 @@ We use the diverter valve model because it keeps the flight dynamics identical t
 - NSGA-II: population 40, 41 generations (1,640 settings, 19,680 flights), SBX crossover (probability 0.9, eta 15), polynomial mutation (eta 20), duplicates removed, random first population (`make_nsga` in `nsga.py`).
 - Random search: 1,640 settings drawn uniformly in the ranges, flown in batches of 40 so its log lines up with NSGA-II generations (`run_random` in `nsga.py`).
 - Each run's Pareto front (`pareto.csv`) is the non-dominated set of all no-failure settings over the whole run.
-- Validation (`validate.py`): every setting on the pooled Pareto fronts of seeds 0, 1 and 2 is flown on the 50 `val3` walls. NSGA-II gets three picks: **fast** (lowest time among zero-failure settings with coverage at least the hand-tuned coverage), **thorough** (highest coverage) and **balanced** (closest to perfect coverage at zero time after scaling both to 0..1). Random search gets one pick by the fast rule. The full rule and tie-breaks are in [`docs/DECISIONS.md`](docs/DECISIONS.md) ("New validation and test sets, and the selection rule"), applied here to `val3`.
+- Validation (`validate.py`): every setting on the pooled Pareto fronts of seeds 0, 1 and 2 is flown on the 50 `val3` walls. NSGA-II gets three picks: **fast** (lowest time among zero-failure settings with coverage at least the hand-tuned coverage), **thorough** (highest coverage) and **balanced** (closest to perfect coverage at zero time after scaling both to 0..1). Random search gets one pick by the fast rule. Ties are broken by higher coverage, then by seed and candidate number (`choose` in `validate.py`).
 - Final test (`final_test.py`): the picks and the hand-tuned setting are flown once on `test3` (100 walls, each at all three gust levels, 300 flights) and `harder2` (50 harder walls with strong gusts).
 
 ---
@@ -196,7 +198,6 @@ We use the diverter valve model because it keeps the flight dynamics identical t
 .
 ├── README.md                     this file
 ├── .github/workflows/ci.yml      Linux check on every push: install, hover, timing
-├── docs/DECISIONS.md             rules fixed before the runs (search walls, selection, test)
 └── code/                         the Python project (run every command from here)
     ├── pyproject.toml            dependencies and build settings
     ├── uv.lock                   exact pinned versions of every package
@@ -270,7 +271,7 @@ Rough run times:
    ```bash
    git clone https://github.com/ravi1-7/msml642-wall-sweep-drone.git
    cd msml642-wall-sweep-drone
-   git checkout v1.0-final
+   git checkout v1.0
    cd code
    ```
 
@@ -528,9 +529,17 @@ Not included: flight videos and per-flight position logs from development (large
 - **Strong gusts.** All 61 final test failures were facade contacts and 54 were in strong gusts. By controller state, 50 happened during SWEEP, 10 during CLIMB and 1 during INSET (`end_state` and `gust` columns of `code/results/round2/final_test/flights.csv`). Holding the standoff against strong gusts near protrusions is the main open problem.
 - **Search walls vs unseen walls.** Every Pareto setting has zero failures on its 12 search walls by construction, but on `val3` 49 of 52 NSGA-II and 24 of 24 random search front settings failed at least once. Twelve search walls are too few to rule out rare failures; this is why validation picks from a pool and why the final test is run on separate walls.
 - **Spray push model.** The jet's push is a constant 0.003 N while spraying. The on/off push study shows the effect of switching it, but the real force of a valve or pump cycling would need measurement.
-- **Spray gating is not tuned for.** The search optimizes coverage and time with the spray always on during rows. Wasted liquid is measured but not penalized in the objective; adding it as a third objective is future work.
+- **Spray gating is not tuned for.** The search optimizes coverage and time with the spray always on during rows. Wasted liquid is measured but not penalized in the objective, and the window detector is assumed, not sensed.
+- **Search speed limits reached.** Of the 52 NSGA-II front settings, 37 have `sweep_speed` of at least 0.48 m/s and 39 have `vertical_step` of at least 0.087 m, against upper limits of 0.5 m/s and 0.09 m (`figures/tables/pareto_fronts.csv`), so the fastest results are capped by the chosen ranges.
 - **Hand tuning is not scripted.** The hand-tuned values were set by hand and are fixed in `controller.py`.
-- **Future work:** fly on hardware with the Multi-ranger and Flow decks, add wasted liquid as an objective, and tune on more walls per candidate.
+- **Future work:**
+  - Widen the search ranges for `sweep_speed` and `vertical_step`, which the fastest settings reach.
+  - Tune on more search walls per candidate, so rare failures show up during the search.
+  - A full-size cleaning drone model in simulation, with the final controllers checked in a second simulator.
+  - Ablation studies: spray push on and off, glass-only spraying with the push switching at window edges (`push_test.py` is a first step), and the ultrasound sensor and recovery move each switched off.
+  - Tune the controller with glass-only spraying, a sensed window detector and wasted liquid as an objective.
+  - Statistical tests on larger test sets and more search seeds.
+  - Flights on hardware.
 
 ---
 
@@ -568,5 +577,5 @@ To cite this project:
 ```
 R. Parvatham and A. Kambhatla, "Sweep Controller for Window Cleaning with a Small Drone,"
 MSML 642 course project, University of Maryland, 2026.
-https://github.com/ravi1-7/msml642-wall-sweep-drone (tag v1.0-final)
+https://github.com/ravi1-7/msml642-wall-sweep-drone (tag v1.0)
 ```
