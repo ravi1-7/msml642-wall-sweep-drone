@@ -82,7 +82,7 @@ class Conditions:
     glass_dropout: float
     hose: Hose
 
-    def make_env(self, gui: bool = False) -> FacadeAviary:
+    def make_env(self, gui: bool = False, ultrasound: bool = False) -> FacadeAviary:
         """A fresh simulator for this flight."""
         return FacadeAviary(
             self.facade,
@@ -91,6 +91,7 @@ class Conditions:
             gui=gui,
             noise_seed=self.noise_seed,
             glass_dropout=self.glass_dropout,
+            ultrasound=ultrasound,
         )
 
     def __str__(self) -> str:

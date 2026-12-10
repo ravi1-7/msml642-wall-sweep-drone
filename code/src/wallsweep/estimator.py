@@ -33,6 +33,7 @@ from enum import Enum
 import numpy as np
 
 RANGE_MAX = 4.0
+WALL_MAX = 0.60  # a wall estimate never starts or jumps beyond this (the drone flies at ~0.30 m)
 
 
 @dataclass
@@ -316,6 +317,11 @@ class WallEstimator:
                 self.backup = None
 
     def _observe(self, z: float) -> None:
+        if self.wall is None and z > WALL_MAX:
+            # Lost, and the reading is farther than the drone could really be from the wall
+            # (the ground or nothing past an edge): don't start the wall estimate on it.
+            self.surface = Surface.NONE
+            return
         self.blind_time = 0.0
         R = self._R(z)
         if self.wall is None:
@@ -405,7 +411,7 @@ class WallEstimator:
             and max(self.recent) - min(self.recent) <= self.REACQUIRE_AGREE
         ):
             mean = sum(self.recent) / self.REACQUIRE_N
-            if mean - self.wall > gate:
+            if mean - self.wall > gate and mean <= WALL_MAX:
                 self.backup, self.backup_left = self.wall, self.REVERT_S
                 self.wall = self.nearest = mean
                 self.P = self._R(mean)

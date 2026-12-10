@@ -17,7 +17,7 @@ import numpy as np
 
 from wallsweep.adapter import PID_HZ, SWEEP_HZ, Adapter, Command, schedule
 from wallsweep.conditions import Conditions
-from wallsweep.controller import BAND, STANDOFF, Params, SweepController
+from wallsweep.controller import BAND, RANGE_USABLE, STANDOFF, Params, SweepController
 from wallsweep.estimator import WallEstimator
 from wallsweep.scoring import Scorer, ScoreResult
 
@@ -42,24 +42,27 @@ class Flight:
 
 
 def fly(params: Params, cond: Conditions, gui: bool = False, trace: bool = False,
-        on_sweep_step: Callable | None = None) -> Flight:
+        on_sweep_step: Callable | None = None, ultrasound: bool = False,
+        recovery: bool = False) -> Flight:
     """Fly one wall with the given settings and return its score.
 
     `on_sweep_step(env, t, action, estimate)` is called after every sweep step, for example to
-    draw the flight in the simulator window."""
-    env = cond.make_env(gui=gui)
+    draw the flight in the simulator window. `ultrasound` and `recovery` switch on the forward
+    ultrasound sensor and the controller's recovery move (DECISIONS.md section 12)."""
+    env = cond.make_env(gui=gui, ultrasound=ultrasound)
     try:
-        return _fly(params, cond, env, trace, on_sweep_step)
+        return _fly(params, cond, env, trace, on_sweep_step, ultrasound, recovery)
     finally:
         env.close()
 
 
-def _fly(params: Params, cond: Conditions, env, trace: bool, on_sweep_step) -> Flight:
+def _fly(params: Params, cond: Conditions, env, trace: bool, on_sweep_step,
+         ultrasound: bool = False, recovery: bool = False) -> Flight:
     facade = cond.facade
     obs, _ = env.reset()
     adapter = Adapter()
     adapter.reset(obs[0])
-    controller = SweepController(params, facade.width, facade.height)
+    controller = SweepController(params, facade.width, facade.height, recovery=recovery)
     estimator = WallEstimator()
     scorer = Scorer(facade)
 
@@ -73,12 +76,19 @@ def _fly(params: Params, cond: Conditions, env, trace: bool, on_sweep_step) -> F
     rows = []
     t = 0.0
 
+    est = None
     for k in range(max_steps):
         when = schedule(k)
         if when.run_sweep:
             s = env.sense()
             front = s.front if when.new_range else None
-            est = estimator.update(front, s.vx, s.vy, sweep_dt)
+            measured = front
+            if (
+                ultrasound and front is not None and front >= RANGE_USABLE
+                and s.ultra < RANGE_USABLE and controller.ultra_fill_ok(est, s.ultra)
+            ):
+                measured = s.ultra  # the laser saw nothing (e.g. through glass): use the echo
+            est = estimator.update(measured, s.vx, s.vy, sweep_dt)
             a = controller.step(s, est, front)
             if a.reset_estimator is not None:
                 estimator.reset(a.reset_estimator)

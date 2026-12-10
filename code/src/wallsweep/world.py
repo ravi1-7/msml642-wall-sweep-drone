@@ -63,6 +63,18 @@ RAY_DIRS = {
     "up": np.array([0.0, 0.0, 1.0]),
 }
 
+# Forward ultrasound (DECISIONS.md section 12): a 10 degree cone around the front direction,
+# nearest echo wins, reflects off glass, 0.05 to 2.0 m.
+ULTRA_HALF_ANGLE = math.radians(10.0)
+ULTRA_MIN, ULTRA_MAX = 0.05, 2.0
+ULTRA_MISS = 0.02
+ULTRA_DIRS = [np.array([1.0, 0.0, 0.0])] + [
+    np.array([math.cos(ULTRA_HALF_ANGLE),
+              math.sin(ULTRA_HALF_ANGLE) * math.cos(a),
+              math.sin(ULTRA_HALF_ANGLE) * math.sin(a)])
+    for a in np.linspace(0.0, 2 * math.pi, 8, endpoint=False)
+]
+
 
 # --------------------------------------------------------------------------- facade
 
@@ -314,6 +326,7 @@ class Observation:
     vy: float  # body-frame velocity (left)
     vz: float
     yaw: float
+    ultra: float = RANGE_MAX  # forward ultrasound (RANGE_MAX = no echo or sensor off)
 
 
 class FacadeAviary(CtrlAviary):
@@ -331,9 +344,14 @@ class FacadeAviary(CtrlAviary):
         gui: bool = False,
         noise_seed: int = 0,
         glass_dropout: float = 0.0,
+        ultrasound: bool = False,
     ):
         """`glass_dropout`: chance a head-on reading off glass is lost (0 to 1). It rises
-        towards 1 as the angle to the glass grows; see `glass_miss_probability`."""
+        towards 1 as the angle to the glass grows; see `glass_miss_probability`.
+        `ultrasound`: also simulate the forward ultrasound sensor (its own noise generator, so
+        the laser readings are the same with it on or off)."""
+        self.ultrasound = ultrasound
+        self._ultra_noise = np.random.default_rng([noise_seed, 1])
         self.facade = facade
         self.glass_dropout = glass_dropout
         self.dropouts = 0  # glass readings lost so far
@@ -501,7 +519,24 @@ class FacadeAviary(CtrlAviary):
             front=r["front"], left=r["left"], right=r["right"], up=r["up"],
             height=float(self.pos[0][2] + n.normal(0, 0.005)),
             vx=float(vb[0]), vy=float(vb[1]), vz=float(vb[2]), yaw=yaw,
+            ultra=self.sense_ultra() if self.ultrasound else RANGE_MAX,
         )
+
+    def sense_ultra(self) -> float:
+        """Forward ultrasound: nearest echo in the cone, noisy; RANGE_MAX when there is none."""
+        pos = self.pos[0]
+        rot = np.array(p.getMatrixFromQuaternion(self.quat[0])).reshape(3, 3)
+        dirs = [rot @ d for d in ULTRA_DIRS]
+        starts = [(pos + RAY_START * d).tolist() for d in dirs]
+        ends = [(pos + ULTRA_MAX * d).tolist() for d in dirs]
+        hits = p.rayTestBatch(starts, ends, physicsClientId=self.CLIENT)
+        dists = [RAY_START + h[2] * (ULTRA_MAX - RAY_START) for h in hits if h[0] >= 0]
+        n = self._ultra_noise
+        if not dists or n.random() < ULTRA_MISS:
+            return RANGE_MAX
+        d = min(dists)
+        d = d + n.normal(0, 0.01 + 0.01 * d)
+        return float(d) if ULTRA_MIN <= d <= ULTRA_MAX else RANGE_MAX
 
     def in_contact(self) -> bool:
         """True if the drone touching any part of the facade (wall, glass, sill, ledge)."""

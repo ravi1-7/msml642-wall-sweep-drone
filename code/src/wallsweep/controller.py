@@ -21,7 +21,7 @@ from typing import Protocol
 
 import numpy as np
 
-from wallsweep.estimator import Status, WallEstimate
+from wallsweep.estimator import WALL_MAX, Status, WallEstimate
 
 SWEEP_HZ = 24
 MAX_ACCEL_XY = 0.5
@@ -59,9 +59,16 @@ INSET_MAX = 0.15
 COASTING_FACTOR = 0.5
 
 CLIMB_BACKOFF = 0.04
-WALL_MAX = 0.60  # a wall estimate farther than this is not the wall (e.g. the ground past an edge)
 GUARD_M = 0.15  # any surface closer than this on the front sensor: back away (= lowest sill_response)
 GUARD_SPEED = 0.10
+# Recovery move and ultrasound gap filling (DECISIONS.md section 12, revised).
+LOST_CREEP_S = 1.0  # lost this long while sweeping or climbing: recover
+CREEP_SPEED = 0.05  # forward, towards a surface seen 0.60 to 2.0 m ahead
+CREEP_MAX = 0.80  # at most this far forward per lost spell
+SEEN_MAX = 2.0
+INWARD_SPEED = 0.10  # sideways, back inside the wall's edges or towards its middle
+CREEP_EDGE_MARGIN = 0.10  # "inside" means at least this far from both side edges
+ULTRA_GATE = 0.05  # the ultrasound fills a laser gap only within this of the wall estimate
 CLIMB_BACKOFF_TOL = 0.01
 CLIMB_WAIT_MAX_S = 1.5
 LEDGE_DROP = 0.08
@@ -236,8 +243,10 @@ def fit_wall_yaw(samples, center: float | None = None) -> tuple[float, float] | 
 class SweepController:
     """Flies one wall of known width and height from the bottom-left start."""
 
-    def __init__(self, params: Params, width: float, height: float, dt: float = 1.0 / SWEEP_HZ):
+    def __init__(self, params: Params, width: float, height: float, dt: float = 1.0 / SWEEP_HZ,
+                 recovery: bool = False):
         self.p = params
+        self.recovery = recovery
         self.width = float(width)
         self.height = float(height)
         self.dt = float(dt)
@@ -265,6 +274,9 @@ class SweepController:
         self.row_target: float | None = self.z_first
         self.z_cmd = TAKEOFF_Z
         self.front_last: float | None = None
+        self.ultra_last: float | None = None
+        self.lost_s = 0.0
+        self.creep_dist = 0.0
         self.climb_prev_front: float | None = None
         self.lost_run = 0
         self.valid_run = 0
@@ -279,6 +291,11 @@ class SweepController:
         self._track(obs, est)
         if front is not None:
             self.front_last = float(front) if front < RANGE_USABLE else None
+            ultra = getattr(obs, "ultra", None)
+            self.ultra_last = float(ultra) if ultra is not None and ultra < RANGE_USABLE else None
+        self.lost_s = self.lost_s + self.dt if est.status is Status.LOST else 0.0
+        if self.lost_s == 0.0:
+            self.creep_dist = 0.0
         if self.yaw_target is None:
             self.yaw_target = float(obs.yaw)
         self._req = {}
@@ -291,7 +308,16 @@ class SweepController:
             State.INSET: self._inset,
             State.DONE: self._done,
         }[self.state]
+        state_in = self.state
         vx, vy, yaw_rate, spraying = handler(obs, est, front)
+        if (
+            self.recovery
+            and state_in in (State.SWEEP, State.CLIMB)
+            and self.state is state_in
+            and self.lost_s > LOST_CREEP_S
+        ):
+            vx, vy = self._recover(obs, est)
+            spraying = False
         if not self._entered:
             self.t_state += self.dt
         a = self.p.cmd_smoothing
@@ -341,9 +367,42 @@ class SweepController:
         vx = kp * e + ki * self.integral - kd * obs.vx
         if self.nearest is not None and self.nearest < self.p.sill_response:
             vx = min(vx, kp * (self.nearest - self.p.sill_response))
-        if self.front_last is not None and self.front_last < GUARD_M:
-            vx = min(vx, -GUARD_SPEED)
-        return float(np.clip(vx, -VX_MAX, VX_MAX))
+        return float(np.clip(self._guard(vx), -VX_MAX, VX_MAX))
+
+    def _guard(self, vx: float) -> float:
+        """Anything closer than GUARD_M on the laser or the ultrasound: back away."""
+        closest = min(d for d in (self.front_last, self.ultra_last, math.inf) if d is not None)
+        return min(vx, -GUARD_SPEED) if closest < GUARD_M else vx
+
+    def _inside(self, along: float) -> bool:
+        return CREEP_EDGE_MARGIN <= along <= self.width - CREEP_EDGE_MARGIN
+
+    def _recover(self, obs: Obs, est: WallEstimate) -> tuple[float, float]:
+        """Lost for over LOST_CREEP_S while sweeping or climbing: (vx, vy) to find the wall again.
+        Past a side edge: sideways back inside. In front of the wall with a surface seen 0.60 to
+        2.0 m ahead (and below the top): creep forward, at most CREEP_MAX. Otherwise: sideways
+        towards the middle. The guard always wins."""
+        along = est.along
+        if not self._inside(along):
+            return 0.0, INWARD_SPEED if along < CREEP_EDGE_MARGIN else -INWARD_SPEED
+        seen = any(d is not None and WALL_MAX < d <= SEEN_MAX for d in (self.front_last, self.ultra_last))
+        below_top = obs.height <= self.z_last + 1e-9
+        if seen and below_top and self.creep_dist < CREEP_MAX:
+            self.creep_dist += max(float(obs.vx), 0.0) * self.dt
+            return self._guard(CREEP_SPEED), 0.0
+        return self._guard(0.0), INWARD_SPEED if along < self.width / 2 else -INWARD_SPEED
+
+    def ultra_fill_ok(self, est: WallEstimate | None, ultra: float) -> bool:
+        """May the ultrasound reading stand in for a missing laser reading? Only while sweeping
+        or climbing, at least CREEP_EDGE_MARGIN inside both edges, with a wall estimate it
+        agrees with to within ULTRA_GATE (no corner, fin or ground echoes, no restarts)."""
+        return (
+            est is not None
+            and est.wall is not None
+            and self.state in (State.SWEEP, State.CLIMB)
+            and self._inside(est.along)
+            and abs(ultra - est.wall) <= ULTRA_GATE
+        )
 
     def _yaw_rate(self, obs: Obs) -> float:
         err = wrap(self.yaw_target - obs.yaw)
