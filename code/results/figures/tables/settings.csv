@@ -1,0 +1,10 @@
+setting,low,high,hand_tuned,nsga_fast,nsga_thorough,nsga_balanced
+standoff_kp,0.3,5.5,1.5,1.4515,0.4249,0.8691
+standoff_ki,0.0,2.0,0.2,0.7025,0.319,0.2117
+standoff_kd,0.0,0.5,0.1,0.4049,0.4411,0.3545
+sweep_speed,0.1,0.5,0.25,0.467,0.4186,0.4823
+vertical_step,0.04,0.09,0.08,0.0898,0.0681,0.0867
+sill_response,0.15,0.28,0.2,0.2688,0.1861,0.2583
+yaw_trim_gain,0.0,1.0,0.5,0.6586,0.4114,0.4148
+cmd_smoothing,0.0,0.8,0.3,0.0073,0.0097,0.0202
+height_gain_scale,0.0,0.5,0.2,0.3405,0.0696,0.3709
