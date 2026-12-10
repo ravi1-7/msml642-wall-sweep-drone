@@ -76,13 +76,13 @@ Only 3 of the 52 NSGA-II front settings had no failures on `val3`, and none of t
 - Of the 59,040 search flights per method (3 seeds x 19,680), 1,550 failed for NSGA-II (2.6%) and 10,673 failed for random search (18.1%) (count of rows with a non-empty `failure` column in each run's `evaluations.csv`). NSGA-II spends most of its flights on settings that do not crash, because it learns where they are.
 - The pooled Pareto fronts that go to validation hold 52 NSGA-II settings (13 + 18 + 21) and 24 random search settings (7 + 8 + 9) ([`tables/pareto_fronts.csv`](code/results/figures/tables/pareto_fronts.csv)).
 
-| Hypervolume against flights flown | Pareto fronts on the search walls and on `val3` |
-|---|---|
-| ![hypervolume](code/results/figures/hypervolume.png) | ![fronts](code/results/figures/fronts.png) |
+| Hypervolume against flights flown | Pareto fronts on the search walls | Front settings on the `val3` walls |
+|---|---|---|
+| ![hypervolume](code/results/figures/hypervolume.png) | ![fronts](code/results/figures/fronts.png) | ![validation](code/results/figures/validation.png) |
 
-The right panel of `fronts.png` shows the same front settings flown on the 50 `val3` walls: filled markers had no failures there, and the dashed line is the hand-tuned `val3` coverage.
+`validation.png` shows the Pareto-front settings of all six runs flown on the 50 `val3` walls: filled markers had no failures there, and the dashed line is the hand-tuned `val3` coverage.
 
-Files: [`hypervolume.png`](code/results/figures/hypervolume.png), [`fronts.png`](code/results/figures/fronts.png), [`tables/pareto_fronts.csv`](code/results/figures/tables/pareto_fronts.csv), [`tables/settings.csv`](code/results/figures/tables/settings.csv).
+Files: [`hypervolume.png`](code/results/figures/hypervolume.png), [`fronts.png`](code/results/figures/fronts.png), [`validation.png`](code/results/figures/validation.png), [`tables/pareto_fronts.csv`](code/results/figures/tables/pareto_fronts.csv), [`tables/settings.csv`](code/results/figures/tables/settings.csv).
 
 All round 2 runs are complete and saved in `code/results/round2/`: six search runs (NSGA-II and random search, seeds 0, 1 and 2), the two `val3` validation runs and the final test.
 
@@ -224,6 +224,7 @@ The window detector is an assumed sensor with stated delay and error rates, not 
     │   ├── spray_gating.py       window-only spraying study (diverter valve)
     │   ├── push_test.py          on/off push study
     │   ├── reproduce_figures.py  report figures and tables from saved results
+    │   ├── render_walls.py       picture of the three wall types for the report
     │   └── hpc/run_nsga.sbatch   Slurm job for one search run on a cluster
     ├── notebooks/                empty
     └── results/
@@ -411,16 +412,24 @@ Output: `results/round2/final_test/` with `flights.csv`, `summary.csv` (by set, 
 uv run python scripts/reproduce_figures.py
 ```
 
-Reads `results/round2/` and writes to `results/figures/` (seconds, no simulation):
+Reads `results/round2/` and writes to `results/figures/` (seconds, no simulation). Every figure is written as a PNG and as a vector PDF; the report uses the PDFs. The picture of the three wall types is rendered separately (a few seconds, no flights):
+
+```bash
+uv run python scripts/render_walls.py
+```
+
+The state-machine diagram in the report is drawn in the report itself and has no script.
 
 | Report figure or table | File | Made from |
 |---|---|---|
-| Hypervolume against flights flown, per method and seed | `figures/hypervolume.png` | `round2/<algo>_s<seed>/generations.csv` |
+| Hypervolume against flights flown, per method and seed (report Fig. 3) | `figures/hypervolume.png` | `round2/<algo>_s<seed>/generations.csv` |
 | Hypervolume at 4,800 / 9,600 / 19,680 flights, settings with no failures | `figures/tables/search_summary.csv` | `generations.csv`, `candidates.csv` |
-| Pareto fronts on the search walls (left) and the same settings on `val3` (right) | `figures/fronts.png` | `pareto.csv`, `val3_*/summary.csv`, `val3_*/choice.json` |
+| The three wall types (report Fig. 1) | `figures/wall_types.png` | `render_walls.py`, walls 0 and 1 of `test3` and wall 2 of `harder2` |
+| Pareto fronts on the search walls | `figures/fronts.png` | `pareto.csv` |
+| Front settings of all six runs on the `val3` walls (report Fig. 4) | `figures/validation.png` | `val3_*/summary.csv`, `val3_*/choice.json` |
 | All Pareto-front settings | `figures/tables/pareto_fronts.csv` | `pareto.csv` |
 | The validation picks | `figures/tables/val_picks.csv` | `val3_*/choice.json`, `summary.csv` |
-| Final test by gust level: fail rate, coverage, mean time | `figures/final_test.png` | `final_test/summary.csv` |
+| Final test by gust level: fail rate, coverage, mean time (report Fig. 5) | `figures/final_test.png` | `final_test/summary.csv` |
 | Final test table (`test3` and `harder2`, overall and by wall type) | `figures/tables/final_test.csv` | `final_test/summary.csv` |
 | The 9 settings: ranges, hand-tuned values, NSGA-II picks | `figures/tables/settings.csv` | `controller.py`, `val3_nsga_s0-1-2/choice.json` |
 

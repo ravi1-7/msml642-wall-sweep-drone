@@ -46,10 +46,12 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 
 
 def save(fig, path: Path) -> None:
+    """Write the figure as PNG (for viewing) and PDF (vector, used in the report)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=150, bbox_inches="tight", metadata={"Software": None})
+    fig.savefig(path.with_suffix(".pdf"), bbox_inches="tight", metadata={"Creator": None, "Producer": None})
     plt.close(fig)
-    print(f"wrote {path}")
+    print(f"wrote {path} and {path.with_suffix('.pdf').name}")
 
 
 def search_runs(results: Path) -> dict[str, dict[int, Path]]:
@@ -106,9 +108,7 @@ def val_dir(results: Path, method: str) -> Path | None:
 def fronts(runs, results: Path, out: Path) -> None:
     vals = {m: val_dir(results, m) for m in METHODS}
     have_val = any(vals.values())
-    fig, axes = plt.subplots(1, 2 if have_val else 1, figsize=(11 if have_val else 5.5, 4),
-                             squeeze=False)
-    ax = axes[0, 0]
+    fig, ax = plt.subplots(figsize=(5.5, 4))
     front_rows = []
     for method, seeds in runs.items():
         label, color = METHODS[method]
@@ -130,9 +130,10 @@ def fronts(runs, results: Path, out: Path) -> None:
     ax.legend(fontsize=8)
     if front_rows:
         write_csv(out / "tables" / "pareto_fronts.csv", front_rows)
+    save(fig, out / "fronts.png")
 
     if have_val:
-        ax = axes[0, 1]
+        fig, ax = plt.subplots(figsize=(5.5, 4))
         hand = None
         pick_rows = []
         for method, d in vals.items():
@@ -177,7 +178,7 @@ def fronts(runs, results: Path, out: Path) -> None:
                               "val_coverage": float(hand["val_coverage"]),
                               "val_time_ratio": float(hand["val_time_ratio"]),
                               "val_time_s": float(hand["val_time"])})
-        ax.set_title(f"Same settings on the {VAL_SET} walls")
+        ax.set_title("Pareto-front settings on the validation walls")
         ax.set_xlabel("mean time / time limit")
         ax.set_ylabel("mean window coverage")
         ax.grid(alpha=0.3)
@@ -186,9 +187,9 @@ def fronts(runs, results: Path, out: Path) -> None:
             keys = list(dict.fromkeys(k for r in pick_rows for k in r))
             write_csv(out / "tables" / "val_picks.csv", [{k: r.get(k, "") for k in keys}
                                                          for r in pick_rows])
+        save(fig, out / "validation.png")
     else:
-        print(f"skip: no {VAL_SET} validation run in {results}, fronts.png has the search panel only")
-    save(fig, out / "fronts.png")
+        print(f"skip: no {VAL_SET} validation run in {results}, no validation figure")
 
 
 def final_test(results: Path, out: Path) -> None:
@@ -217,7 +218,6 @@ def final_test(results: Path, out: Path) -> None:
         ax.set_title(title)
         ax.grid(axis="y", alpha=0.3)
     axes[0].legend(fontsize=8)
-    fig.suptitle(f"Final test on {test_set} by gust level", y=1.04)
     save(fig, out / "final_test.png")
     rows = [{"controller": r["controller"], "setting": r["setting"], "set": r["set"],
              "wall_type": r["wall_type"], "gust": r["gust"], "flights": int(r["flights"]),
