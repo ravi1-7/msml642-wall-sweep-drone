@@ -210,6 +210,11 @@ The window detector is an assumed sensor with stated delay and error rates, not 
     │   ├── estimator.py          Kalman filter for the wall distance
     │   ├── controller.py         sweep state machine, the 9 settings, ranges, hand-tuned values
     │   ├── adapter.py            velocity command to DSLPIDControl, load-aware height loop
+    │   ├── drones.py             drone choice (Crazyflie or X500 scale model) and spray push
+    │   ├── rounds.py             per round: search walls, search ranges, speed cap
+    │   ├── quadpid.py            low-level flight controller for the X500 (any X-layout URDF)
+    │   ├── assets/x500_s4.urdf   Holybro X500 (PX4 Gazebo model) as a 1:4 scale model
+    │   ├── assets/x500_meshes/   its 3D look from PX4's model files (BSD-3-Clause, LICENSE.PX4)
     │   ├── scoring.py            glass coverage, time limit, failure, success
     │   ├── fly.py                one full flight
     │   ├── sim.py                minimal hover helper used by the smoke test
@@ -225,7 +230,11 @@ The window detector is an assumed sensor with stated delay and error rates, not 
     │   ├── push_test.py          on/off push study
     │   ├── reproduce_figures.py  report figures and tables from saved results
     │   ├── render_walls.py       picture of the three wall types for the report
-    │   └── hpc/run_nsga.sbatch   Slurm job for one search run on a cluster
+    │   ├── drone_check.py        fixed settings on development walls, per wall type and gust
+    │   ├── render_flight.py      one flight as an animated GIF and key frames, no window needed
+    │   ├── convert_px4_meshes.py makes assets/x500_meshes from PX4's X500 model files (run once)
+    │   ├── hpc/run_nsga.sbatch   Slurm job for one search run on a cluster
+    │   └── aws/                  launch and manage cloud runs (cloud.sh), machine setup, S3 sync
     ├── notebooks/                empty
     └── results/
         ├── round2/               saved search runs (and validation, final test once run)
@@ -459,6 +468,42 @@ uv run python scripts/push_test.py --settings hand_tuned
 ```
 
 Settings are named `hand_tuned` or `<method>:s<seed>:<cand>`, a candidate from `results/round2/<method>_s<seed>/pareto.csv` (default `--results results/round2`). Add `--walls 0 1 2` for a short run. Outputs: `results/spray_gating.csv` and `.png` (plus position logs in `results/spray_gating_logs/`, about 0.3 MB per setting and wall), and `results/push_test.csv` and `.png`.
+
+### 7.8 Third round (in progress): drone choice, new wall sets, cloud runs
+
+The commands above reproduce the graded version and are unchanged. The third round adds:
+
+**Drone choice.** The environment variable `WALLSWEEP_DRONE` picks the drone for every script: `cf2x` (default, the Crazyflie, as in rounds 1 and 2) or `x500`. The X500 is the Holybro X500 from PX4's open Gazebo model (2.06 kg, 0.25 m arms, 0.28 m propellers), simulated as a dynamically similar 1:4 scale model in the same facade world. Multiply distances by 4 and times and speeds by 2 for the full-size drone on a full-size building (facades 6.4 to 9.6 m, standoff 1.2 m). It is flown by `quadpid.py`, because the library's DSLPIDControl accepts only the Crazyflie. With the default `cf2x` every earlier flight is reproduced exactly.
+
+**Spray push.** `WALLSWEEP_SPRAY_PUSH` sets the spray push in newtons (default 0.003; 0 switches it off).
+
+Both choices are saved in every run's `config.json`, and a run refuses to resume under different ones.
+
+**Drone check.** Fixed settings on 20 development walls of each wall type, at every gust level:
+
+```bash
+uv run python scripts/drone_check.py --drone x500
+uv run python scripts/drone_check.py --drone cf2x
+```
+
+**New wall sets** (`conditions.py`): `search3` (18 walls, every wall type at every gust level, twice), `val4` (200), `test4` (900, each flown once at its own gust level) and `harder3` (150), plus the development set `dev3` (60) built the same way. Fin walls in these sets have horizontal fins only; the earlier sets keep their vertical fins, so earlier results are unchanged. `round3_flights("search")` and the other roles give the flights.
+
+**Round-3 search** (Crazyflie; 18 balanced walls, sweep speed 0.10 to 0.80 m/s, speed cap 0.9 m/s; results in `results/round3/`):
+
+```bash
+uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 0
+uv run python -m wallsweep.nsga --round 3 --algo random --seed 0
+```
+
+Without `--round 3` the search is the graded round 2, unchanged.
+
+**Watch a flight without the GUI:**
+
+```bash
+uv run python scripts/render_flight.py --drone x500 --set dev --index 9 --gust moderate
+```
+
+**Cloud runs.** `scripts/aws/cloud.sh` runs everything from your own computer with the AWS CLI. `init` writes the settings file `scripts/aws/cloud.env` (profile, region, role, bucket, git ref, drone, machine type), and `setup` creates the SSH key, security group and bucket. `launch <jobs file>` starts spot machines (Ubuntu 24.04, x86_64). Each one installs the project at the given git ref, runs its jobs one after another, copies the results to S3 every 5 minutes, and switches itself off. `status`, `ssh`, `log`, `fetch`, `relaunch` (unfinished jobs only, after spot interruptions) and `stop-all` manage the runs. A jobs file has one `<name> <command>` per line; see `scripts/aws/jobs/`. An interrupted search resumes to exactly the same results.
 
 ---
 

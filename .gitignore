@@ -36,3 +36,5 @@ code/local_tests/
 
 #evidence
 **/evidence/
+# Cloud settings (account-specific)
+code/scripts/aws/cloud.env

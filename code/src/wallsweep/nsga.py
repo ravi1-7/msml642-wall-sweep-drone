@@ -1,8 +1,9 @@
 """NSGA-II and random search over the 9 controller settings, on the same 10 training flights.
 
 Run from the code/ folder:
-    uv run python -m wallsweep.nsga --algo nsga --seed 0
+    uv run python -m wallsweep.nsga --algo nsga --seed 0              # round 2 (graded version)
     uv run python -m wallsweep.nsga --algo random --seed 0
+    uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 0    # round 3 (rounds.py)
     uv run python -m wallsweep.nsga --algo nsga --pop 6 --gens 2 --out results/smoke
 
 Objectives, both minimized: minus the mean coverage, and the mean of time / T_max.
@@ -34,9 +35,11 @@ from pathlib import Path
 import numpy as np
 import pybullet
 
-from wallsweep.conditions import SEARCH_SET, SEARCH_WALLS, conditions
-from wallsweep.controller import BOUNDS, Params
+from wallsweep import drones
+from wallsweep.conditions import conditions
+from wallsweep.controller import Params
 from wallsweep.fly import fly
+from wallsweep.rounds import ROUNDS, Round
 
 HV_REF = (0.0, 1.0)
 NAMES = Params.names()
@@ -57,8 +60,8 @@ GEN_FIELDS = (
 
 
 @cache
-def _wall(index: int, gust: str):
-    return conditions(SEARCH_SET, index, gust)
+def _wall(set_name: str, index: int, gust: str):
+    return conditions(set_name, index, gust)
 
 
 def _quiet():
@@ -69,10 +72,10 @@ def _quiet():
 
 
 def fly_one(job) -> dict:
-    x, index, gust = job
+    x, set_name, index, gust, max_speed_xy = job
     t0 = time.perf_counter()
     try:
-        f = fly(Params.from_vector(x), _wall(index, gust))
+        f = fly(Params.from_vector(x), _wall(set_name, index, gust), max_speed_xy=max_speed_xy)
     except (pybullet.error, ValueError, FloatingPointError, np.linalg.LinAlgError) as e:
         return {
             "wall": index, "gust": gust, "coverage": 0.0, "raw_coverage": 0.0, "time": np.nan,
@@ -91,8 +94,9 @@ def fly_one(job) -> dict:
     }
 
 
-def evaluate(X: np.ndarray, pool, walls=SEARCH_WALLS):
-    jobs = [(x, i, g) for x in X for i, g in walls]
+def evaluate(X: np.ndarray, pool, rnd: Round = ROUNDS[2]):
+    walls = rnd.search_walls
+    jobs = [(x, rnd.search_set, i, g, rnd.max_speed_xy) for x in X for i, g in walls]
     flights = list(pool.map(fly_one, jobs, chunksize=1))
     n = len(walls)
     F = np.zeros((len(X), 2))
@@ -155,7 +159,8 @@ class Run:
         cfg_path = self.out / "config.json"
         if self.ckpt.exists():
             saved = json.loads(cfg_path.read_text())
-            keys = ("algo", "seed", "pop", "gens", "n", "walls")
+            keys = ("algo", "seed", "pop", "gens", "n", "set", "walls", "bounds", "platform",
+                    "max_speed_xy")
             diff = [k for k in keys if saved.get(k) != self.config.get(k)]
             if diff:
                 sys.exit(f"{self.out} holds a different run (differs in {', '.join(diff)})")
@@ -237,7 +242,7 @@ class Run:
               f"{gen_s:.0f} s ({gen_row['s_per_flight']:.2f} s/flight)", flush=True)
 
 
-def make_nsga(pop: int, seed: int):
+def make_nsga(pop: int, seed: int, bounds: dict):
     from pymoo.algorithms.moo.nsga2 import NSGA2
     from pymoo.core.problem import Problem
     from pymoo.operators.crossover.sbx import SBX
@@ -245,7 +250,7 @@ def make_nsga(pop: int, seed: int):
     from pymoo.operators.sampling.rnd import FloatRandomSampling
 
     problem = Problem(n_var=len(NAMES), n_obj=2, n_ieq_constr=1,
-                      xl=Params.lower(), xu=Params.upper())
+                      xl=Params.lower(bounds), xu=Params.upper(bounds))
     algorithm = NSGA2(pop_size=pop, sampling=FloatRandomSampling(),
                       crossover=SBX(prob=0.9, eta=15), mutation=PM(eta=20),
                       eliminate_duplicates=True)
@@ -253,33 +258,33 @@ def make_nsga(pop: int, seed: int):
     return algorithm
 
 
-def run_nsga(run: Run, state: State, pool, pop: int, gens: int, seed: int) -> None:
+def run_nsga(run: Run, state: State, pool, pop: int, gens: int, seed: int, rnd: Round) -> None:
     from pymoo.core.evaluator import Evaluator
     from pymoo.problems.static import StaticProblem
 
     if state.algorithm is None:
-        state.algorithm = make_nsga(pop, seed)
+        state.algorithm = make_nsga(pop, seed, rnd.bounds)
     algorithm = state.algorithm
     while state.next_gen < gens:
         t0 = time.perf_counter()
         offspring = algorithm.ask()
         X = offspring.get("X")
-        F, G, summaries, flights = evaluate(X, pool)
+        F, G, summaries, flights = evaluate(X, pool, rnd)
         Evaluator().eval(StaticProblem(algorithm.problem, F=F, G=G), offspring)
         algorithm.tell(infills=offspring)
         run.record(state, X, summaries, flights, time.perf_counter() - t0)
 
 
-def run_random(run: Run, state: State, pool, batch: int, n: int, seed: int) -> None:
+def run_random(run: Run, state: State, pool, batch: int, n: int, seed: int, rnd: Round) -> None:
     if state.random_X is None:
         rng = np.random.default_rng(seed)
-        lo, hi = Params.lower(), Params.upper()
+        lo, hi = Params.lower(rnd.bounds), Params.upper(rnd.bounds)
         state.random_X = lo + rng.random((n, len(NAMES))) * (hi - lo)
     n_batches = -(-n // batch)
     while state.next_gen < n_batches:
         t0 = time.perf_counter()
         X = state.random_X[state.next_gen * batch:(state.next_gen + 1) * batch]
-        _, _, summaries, flights = evaluate(X, pool)
+        _, _, summaries, flights = evaluate(X, pool, rnd)
         run.record(state, X, summaries, flights, time.perf_counter() - t0)
 
 
@@ -298,35 +303,40 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--algo", choices=["nsga", "random"], required=True)
+    ap.add_argument("--round", type=int, choices=sorted(ROUNDS), default=2,
+                    help="2: graded version (default); 3: paper (rounds.py)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--pop", type=int, default=40,
                     help="NSGA-II population, or random search batch size")
     ap.add_argument("--gens", type=int, default=41,
-                    help="NSGA-II generations (41 x 40 x 12 walls = 19,680 flights)")
+                    help="NSGA-II generations (41 x 40 x 12 walls = 19,680 flights in round 2, "
+                         "x 18 walls = 29,520 in round 3)")
     ap.add_argument("--n", type=int, default=1640, help="random search candidates")
     ap.add_argument("--workers", type=int, default=None, help="parallel flights (default: all cores)")
-    ap.add_argument("--out", help="run folder (default: results/round2/<algo>_s<seed>)")
+    ap.add_argument("--out", help="run folder (default: results/round<N>/<algo>_s<seed>)")
     a = ap.parse_args(argv)
 
-    out = Path(a.out or f"results/round2/{a.algo}_s{a.seed}")
+    rnd = ROUNDS[a.round]
+    out = Path(a.out or f"{rnd.results}/{a.algo}_s{a.seed}")
     config = {
-        "algo": a.algo, "seed": a.seed, "pop": a.pop,
+        "round": rnd.number, "algo": a.algo, "seed": a.seed, "pop": a.pop,
         "gens": a.gens if a.algo == "nsga" else None,
         "n": a.n if a.algo == "random" else a.pop * a.gens,
-        "set": SEARCH_SET,
-        "walls": [list(w) for w in SEARCH_WALLS],
-        "bounds": {k: list(v) for k, v in BOUNDS.items()},
+        "set": rnd.search_set,
+        "walls": [list(w) for w in rnd.search_walls],
+        "bounds": {k: list(v) for k, v in rnd.bounds.items()},
+        "max_speed_xy": rnd.max_speed_xy,
         "hv_ref": list(HV_REF),
-        "git": _git_hash(),
+        "platform": drones.describe(), "git": _git_hash(),
         "started": datetime.now().isoformat(timespec="seconds"),
     }
     run = Run(out, config)
     state = run.open()
     with ProcessPoolExecutor(a.workers, initializer=_quiet) as pool:
         if a.algo == "nsga":
-            run_nsga(run, state, pool, a.pop, a.gens, a.seed)
+            run_nsga(run, state, pool, a.pop, a.gens, a.seed, rnd)
         else:
-            run_random(run, state, pool, a.pop, a.n, a.seed)
+            run_random(run, state, pool, a.pop, a.n, a.seed, rnd)
     print(f"done: {state.next_cand} candidates, {state.flights} flights, "
           f"{sum(c['feasible'] for c in state.archive)} with no failures; "
           f"results in {out}")

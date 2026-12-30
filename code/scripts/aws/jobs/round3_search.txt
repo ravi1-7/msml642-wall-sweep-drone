@@ -1,0 +1,18 @@
+# Third-round search: NSGA-II and random search, seeds 0-6 = 14 jobs.
+# Set PER_INSTANCE=2 in cloud.env -> 7 machines (224 vCPUs), about 8-9 hours.
+#   bash scripts/aws/cloud.sh launch scripts/aws/jobs/round3_search.txt
+# Seeds 7-9 are in round3_search_extra.txt, only if credits remain.
+nsga_s0    uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 0 --out results/round3/nsga_s0
+random_s0  uv run python -m wallsweep.nsga --round 3 --algo random --seed 0 --out results/round3/random_s0
+nsga_s1    uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 1 --out results/round3/nsga_s1
+random_s1  uv run python -m wallsweep.nsga --round 3 --algo random --seed 1 --out results/round3/random_s1
+nsga_s2    uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 2 --out results/round3/nsga_s2
+random_s2  uv run python -m wallsweep.nsga --round 3 --algo random --seed 2 --out results/round3/random_s2
+nsga_s3    uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 3 --out results/round3/nsga_s3
+random_s3  uv run python -m wallsweep.nsga --round 3 --algo random --seed 3 --out results/round3/random_s3
+nsga_s4    uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 4 --out results/round3/nsga_s4
+random_s4  uv run python -m wallsweep.nsga --round 3 --algo random --seed 4 --out results/round3/random_s4
+nsga_s5    uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 5 --out results/round3/nsga_s5
+random_s5  uv run python -m wallsweep.nsga --round 3 --algo random --seed 5 --out results/round3/random_s5
+nsga_s6    uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 6 --out results/round3/nsga_s6
+random_s6  uv run python -m wallsweep.nsga --round 3 --algo random --seed 6 --out results/round3/random_s6

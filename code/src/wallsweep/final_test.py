@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import pybullet
 
+from wallsweep import drones
 from wallsweep.conditions import (
     GUST_LEVELS,
     HARDER_TEST_SET,
@@ -204,7 +205,7 @@ def run(val_dirs: dict[str, Path], out: Path, workers: int | None, resume: bool)
         "choices": {m: str(d / "choice.json") for m, d in val_dirs.items()},
         "choices_sha256": {m: hashlib.sha256((d / "choice.json").read_bytes()).hexdigest()
                            for m, d in val_dirs.items()},
-        "sets": {TEST_SET: 300, HARDER_SET: set_size(HARDER_SET)}, "git": _git_hash(),
+        "sets": {TEST_SET: 300, HARDER_SET: set_size(HARDER_SET)}, "platform": drones.describe(), "git": _git_hash(),
         "started": datetime.now().isoformat(timespec="seconds"),
     }
     out.mkdir(parents=True, exist_ok=True)
@@ -216,7 +217,7 @@ def run(val_dirs: dict[str, Path], out: Path, workers: int | None, resume: bool)
             sys.exit(f"{out} already has flights; the final test is flown once "
                      "(pass --resume only to finish an interrupted run)")
         saved = json.loads(cfg_path.read_text())
-        diff = [k for k in ("controllers", "settings", "choices_sha256", "sets")
+        diff = [k for k in ("controllers", "settings", "choices_sha256", "sets", "platform")
                 if saved.get(k) != config[k]]
         if diff:
             sys.exit(f"{out} holds a different final test (differs in {', '.join(diff)})")

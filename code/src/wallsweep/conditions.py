@@ -19,6 +19,21 @@ Each set has its own set code and a fixed number of walls:
     val3: code 11, 50 walls. Second-round validation. Wall type by index mod 3.
     test3: code 12, 100 walls. Held out. Second-round final test, every wall at all 3 gust levels.
     harder2: code 13, 50 walls. Held out. Second-round harder test, harder recipe, strong gusts.
+    search3: code 14, 18 walls. Third-round search walls: every wall type at every gust level,
+        twice (ROUND3_SETS rule below).
+    val4: code 15, 200 walls. Third-round validation.
+    test4: code 16, 900 walls. Held out. Third-round final test; each wall flown once, at its own
+        gust level, so every flight is an independent wall (300 per gust level).
+    harder3: code 17, 150 walls. Held out. Third-round harder test, harder recipe, 50 walls per
+        gust level.
+    dev3: code 18, 60 walls. Development walls built like the third-round sets (same rule for
+        wall type and gust level, no vertical fins), for checks before any run.
+
+Third-round sets (ROUND3_SETS) use one rule for wall type and gust level: walls come in blocks
+of three (indices 3b, 3b+1, 3b+2); wall i is WALL_TYPES[i % 3] at GUST_LEVELS[(i % 3 + i // 3)
+% 3]. Each block holds every wall type once and every gust level once, so type and gust are
+balanced and never tied to each other (search3: 2 walls per type and gust; test4: 100).
+Third-round fin walls have horizontal fins only (no vertical fins).
 
 Each wall gets independent seeds, drawn from np.random.SeedSequence([set_code, index,
 stream]) with stream 0 for the facade, 1 for the gusts, 2 for the sensor noise and 3 for the wall
@@ -57,6 +72,11 @@ SETS = {
     "val3": (11, 50),
     "test3": (12, 100),
     "harder2": (13, 50),
+    "search3": (14, 18),
+    "val4": (15, 200),
+    "test4": (16, 900),
+    "harder3": (17, 150),
+    "dev3": (18, 60),
 }
 # Second round.
 VAL_SET = "val3"
@@ -64,7 +84,10 @@ TEST_SET = "test3"
 HARDER_TEST_SET = "harder2"
 SEARCH_SET = "search2"
 SET_CODE = {name: code for name, (code, _) in SETS.items()}
-HARDER_SETS = ("harder", "dev_harder", "dev_curtain_harder", "harder2")
+HARDER_SETS = ("harder", "dev_harder", "dev_curtain_harder", "harder2", "harder3")
+# Third round (see the module docstring).
+ROUND3 = {"search": "search3", "val": "val4", "test": "test4", "harder": "harder3"}
+ROUND3_SETS = (*ROUND3.values(), "dev3")
 
 WALL_TYPES = ("punched", "curtain", "curtain_fins")
 # Share of curtain walls per set for the development sets (drawn from the wall-type stream;
@@ -134,12 +157,17 @@ def wall_type(set_name: str, index: int) -> str:
     code = SETS[set_name][0]
     if set_name == SEARCH_SET:
         return SEARCH_TYPES[index]
-    if set_name in TYPE_BY_INDEX_SETS:
+    if set_name in TYPE_BY_INDEX_SETS or set_name in ROUND3_SETS:
         return WALL_TYPES[index % 3]
     share = CURTAIN_SHARE.get(set_name, 0.0)
     if share > 0 and np.random.default_rng(_seed(code, index, WALLTYPE_STREAM)).random() < share:
         return "curtain_fins" if set_name in HARDER_SETS else "curtain"
     return "punched"
+
+
+def round3_gust(index: int) -> str:
+    """Gust level of wall `index` in a third-round set."""
+    return GUST_LEVELS[(index % 3 + index // 3) % 3]
 
 
 def conditions(set_name: str, index: int, gust: str | None = None) -> Conditions:
@@ -151,7 +179,9 @@ def conditions(set_name: str, index: int, gust: str | None = None) -> Conditions
     harder = set_name in HARDER_SETS
     rng = np.random.default_rng([code, index, MISC_STREAM])
 
-    if gust is None:
+    if gust is None and set_name in ROUND3_SETS:
+        gust = round3_gust(index)
+    elif gust is None:
         gust = "strong" if harder else str(rng.choice(GUST_LEVELS))
     elif gust not in GUST_LEVELS:
         raise ValueError(f"gust must be one of {GUST_LEVELS}")
@@ -165,7 +195,8 @@ def conditions(set_name: str, index: int, gust: str | None = None) -> Conditions
     if kind == "punched":
         facade = sample_facade(facade_seed, harder=harder)
     else:
-        facade = sample_curtain_facade(facade_seed, harder=harder, fins=kind == "curtain_fins")
+        facade = sample_curtain_facade(facade_seed, harder=harder, fins=kind == "curtain_fins",
+                                       vertical_fins=set_name not in ROUND3_SETS)
     return Conditions(
         set=set_name,
         index=index,
@@ -209,3 +240,10 @@ def val_flights() -> list[Conditions]:
 def final_test_flights() -> list[Conditions]:
     """The 300 final test flights: every test wall at every gust level."""
     return [conditions(TEST_SET, i, g) for i in range(set_size(TEST_SET)) for g in GUST_LEVELS]
+
+
+def round3_flights(role: str) -> list[Conditions]:
+    """Every wall of a third-round set at its own gust level. role: search, val, test or
+    harder."""
+    name = ROUND3[role]
+    return [conditions(name, i) for i in range(set_size(name))]

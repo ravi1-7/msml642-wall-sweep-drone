@@ -90,6 +90,14 @@ BOUNDS: dict[str, tuple[float, float]] = {
     "cmd_smoothing": (0.0, 0.8),
     "height_gain_scale": (0.0, 0.5),
 }
+# Third-round search ranges: only the sweep speed is wider (round-2 picks sat at 0.50).
+# The top, 0.80 m/s, can still be reached on the narrowest wall (1.6 m) with the adapter's
+# 0.5 m/s^2 limit: sqrt(0.5 x 1.6) = 0.89 m/s.
+BOUNDS_R3: dict[str, tuple[float, float]] = {**BOUNDS, "sweep_speed": (0.10, 0.80)}
+# Any setting from any round is valid within these limits (used for checks and clipping).
+LIMITS: dict[str, tuple[float, float]] = {
+    n: (min(BOUNDS[n][0], BOUNDS_R3[n][0]), max(BOUNDS[n][1], BOUNDS_R3[n][1])) for n in BOUNDS
+}
 
 
 @dataclass(frozen=True)
@@ -108,7 +116,7 @@ class Params:
 
     def __post_init__(self):
         for name, value in zip(self.names(), astuple(self)):
-            lo, hi = BOUNDS[name]
+            lo, hi = LIMITS[name]
             if not lo - 1e-12 <= value <= hi + 1e-12:
                 raise ValueError(f"{name}={value} outside [{lo}, {hi}]")
 
@@ -117,19 +125,22 @@ class Params:
         return tuple(f.name for f in fields(Params))
 
     @staticmethod
-    def lower() -> np.ndarray:
-        return np.array([BOUNDS[n][0] for n in Params.names()])
+    def lower(bounds: dict | None = None) -> np.ndarray:
+        """Lower ends of `bounds` (default LIMITS, every round's range)."""
+        b = LIMITS if bounds is None else bounds
+        return np.array([b[n][0] for n in Params.names()])
 
     @staticmethod
-    def upper() -> np.ndarray:
-        return np.array([BOUNDS[n][1] for n in Params.names()])
+    def upper(bounds: dict | None = None) -> np.ndarray:
+        b = LIMITS if bounds is None else bounds
+        return np.array([b[n][1] for n in Params.names()])
 
     def to_vector(self) -> np.ndarray:
         return np.array(astuple(self), dtype=float)
 
     @classmethod
     def from_vector(cls, x) -> Params:
-        """Build from a length-9 vector, clipped into the bounds."""
+        """Build from a length-9 vector, clipped into LIMITS."""
         x = np.clip(np.asarray(x, dtype=float), cls.lower(), cls.upper())
         if x.shape != (len(BOUNDS),):
             raise ValueError(f"expected {len(BOUNDS)} values, got shape {x.shape}")

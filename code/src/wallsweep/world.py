@@ -22,6 +22,7 @@ import pybullet as p
 from gym_pybullet_drones.envs.CtrlAviary import CtrlAviary
 from gym_pybullet_drones.utils.enums import DroneModel, Physics
 
+from wallsweep import drones
 from wallsweep.hose import Hose
 
 PYB_HZ = 240
@@ -30,8 +31,8 @@ CTRL_HZ = 48
 WALL_THICKNESS = 0.10
 STANDOFF = 0.30
 RANGE_MAX = 4.0  # Multi-ranger maximum range (m)
-RAY_START = 0.065  # rays start just outside the drone's 6 cm collision disc
-SPRAY_PUSH_N = 0.003  # spray jet pushes the drone away from the wall while spraying
+RAY_START = 0.065  # Crazyflie: rays start just outside its 6 cm collision disc (see drones.py)
+SPRAY_PUSH_N = drones.SPRAY_PUSH_N  # spray jet pushes the drone away from the wall while spraying
 GROUND_ARMED_Z = 0.15
 TUMBLE_RAD = math.radians(60.0)
 OOB_MARGIN = 1.0
@@ -187,11 +188,13 @@ def sample_facade(seed: int, harder: bool = False, flat: bool = False) -> Facade
     return f
 
 
-def sample_curtain_facade(seed: int, harder: bool = False, fins: bool | None = None) -> Facade:
+def sample_curtain_facade(seed: int, harder: bool = False, fins: bool | None = None,
+                          vertical_fins: bool = True) -> Facade:
     """Random glass curtain wall from a seed: flush glass panels between mullions, with a solid
     spandrel band at the bottom, at each floor line and at the top. `fins` adds sun fins
     (default: with `harder`, as for dev_curtain_harder). Same size and tilt ranges as
-    sample_facade."""
+    sample_facade. `vertical_fins=False` (third-round sets) keeps only horizontal fins; the same
+    random numbers are drawn either way."""
     if fins is None:
         fins = harder
     rng = np.random.default_rng(seed)
@@ -242,6 +245,8 @@ def sample_curtain_facade(seed: int, harder: bool = False, fins: bool | None = N
         vertical, horizontal = rng.random() < 0.5, rng.random() < 0.5
         if not (vertical or horizontal):
             horizontal = True
+        if not vertical_fins:
+            vertical, horizontal = False, True
         if vertical:  # from the first inner floor line up
             for x in xs[1:-1:2]:
                 d = rng.uniform(0.10, 0.20)
@@ -316,6 +321,18 @@ class Gusts:
 # --------------------------------------------------------------------------- environment
 
 
+class _UrdfModel:
+    """Stands in for a DroneModel so gym-pybullet-drones loads a URDF from our assets folder:
+    the library opens files('gym_pybullet_drones') / 'assets' / (value + '.urdf'), and joining an
+    absolute path keeps the absolute path. It equals no DroneModel member, so none of the
+    library's Crazyflie- or racer-specific branches apply."""
+
+    def __init__(self, urdf: str):
+        assert urdf.endswith(".urdf") and urdf.startswith("/"), urdf
+        self.value = urdf[: -len(".urdf")]
+        self.name = self.value.rsplit("/", 1)[-1]
+
+
 @dataclass
 class Observation:
     """What the sweep controller sees: noisy Multi-ranger and Flow-deck style readings."""
@@ -348,11 +365,18 @@ class FacadeAviary(CtrlAviary):
         noise_seed: int = 0,
         glass_dropout: float = 0.0,
         ultrasound: bool = False,
+        spray_push: float | None = None,
     ):
         """`glass_dropout`: chance a head-on reading off glass is lost (0 to 1). It rises
         towards 1 as the angle to the glass grows; see `glass_miss_probability`.
         `ultrasound`: also simulate the forward ultrasound sensor (its own noise generator, so
-        the laser readings are the same with it on or off)."""
+        the laser readings are the same with it on or off).
+        `spray_push`: spray push in newtons; None takes drones.spray_push(). The drone comes
+        from drones.drone() (WALLSWEEP_DRONE)."""
+        spec = drones.drone()
+        self.drone_spec = spec
+        self.ray_start = spec.ray_start
+        self.spray_push = drones.spray_push() if spray_push is None else float(spray_push)
         self.ultrasound = ultrasound
         self._ultra_noise = np.random.default_rng([noise_seed, 1])
         self.facade = facade
@@ -369,7 +393,7 @@ class FacadeAviary(CtrlAviary):
         self.facade_ids: list[int] = []
         self._noise = np.random.default_rng(noise_seed)
         super().__init__(
-            drone_model=DroneModel.CF2X,
+            drone_model=DroneModel.CF2X if spec.urdf is None else _UrdfModel(spec.urdf),
             num_drones=1,
             initial_xyzs=facade.start_position()[None, :],
             initial_rpys=np.zeros((1, 3)),
@@ -427,7 +451,7 @@ class FacadeAviary(CtrlAviary):
         pos, _ = p.getBasePositionAndOrientation(drone, physicsClientId=self.CLIENT)
         f = self.gusts.force(self.sim_time)
         if self.spraying:
-            f = f + SPRAY_PUSH_N * self.facade.outward_normal
+            f = f + self.spray_push * self.facade.outward_normal
         if self.hose is not None:
             f = f + self.hose.pull(np.array(pos), self.facade)
         if np.any(f):
@@ -476,7 +500,7 @@ class FacadeAviary(CtrlAviary):
         pos = self.pos[0]
         rot = np.array(p.getMatrixFromQuaternion(self.quat[0])).reshape(3, 3)
         dirs = [rot @ d for d in RAY_DIRS.values()]
-        starts = [(pos + RAY_START * d).tolist() for d in dirs]
+        starts = [(pos + self.ray_start * d).tolist() for d in dirs]
         ends = [(pos + RANGE_MAX * d).tolist() for d in dirs]
         hits = p.rayTestBatch(starts, ends, physicsClientId=self.CLIENT)
         out = {}
@@ -485,7 +509,7 @@ class FacadeAviary(CtrlAviary):
             if hit_id < 0:
                 out[name] = (RANGE_MAX, "", 0.0)
                 continue
-            dist = RAY_START + frac * (RANGE_MAX - RAY_START)
+            dist = self.ray_start + frac * (RANGE_MAX - self.ray_start)
             angle = np.degrees(np.arccos(np.clip(abs(d @ normal), 0.0, 1.0)))
             out[name] = (dist, self._kind.get(hit_id, "ground"), float(angle))
         return out
@@ -530,10 +554,10 @@ class FacadeAviary(CtrlAviary):
         pos = self.pos[0]
         rot = np.array(p.getMatrixFromQuaternion(self.quat[0])).reshape(3, 3)
         dirs = [rot @ d for d in ULTRA_DIRS]
-        starts = [(pos + RAY_START * d).tolist() for d in dirs]
+        starts = [(pos + self.ray_start * d).tolist() for d in dirs]
         ends = [(pos + ULTRA_MAX * d).tolist() for d in dirs]
         hits = p.rayTestBatch(starts, ends, physicsClientId=self.CLIENT)
-        dists = [RAY_START + h[2] * (ULTRA_MAX - RAY_START) for h in hits if h[0] >= 0]
+        dists = [self.ray_start + h[2] * (ULTRA_MAX - self.ray_start) for h in hits if h[0] >= 0]
         n = self._ultra_noise
         if not dists or n.random() < ULTRA_MISS:
             return RANGE_MAX

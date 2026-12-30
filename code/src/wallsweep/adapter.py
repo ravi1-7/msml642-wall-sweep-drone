@@ -12,6 +12,9 @@ from gym_pybullet_drones.control.DSLPIDControl import DSLPIDControl
 from gym_pybullet_drones.utils.enums import DroneModel
 from scipy.spatial.transform import Rotation
 
+from wallsweep import drones
+from wallsweep.quadpid import QuadPID
+
 PHYSICS_HZ = 240
 PID_HZ = 48
 SWEEP_HZ = 24
@@ -85,11 +88,22 @@ class LoadPID(DSLPIDControl):
         return thrust, target_euler, pos_e
 
 
+def default_controller():
+    """The low-level controller for the drone chosen in drones.py: LoadPID for the Crazyflie,
+    QuadPID for any other URDF."""
+    spec = drones.drone()
+    if spec.controller == "dsl":
+        return LoadPID()
+    return QuadPID(spec.urdf)
+
+
 class Adapter:
     """Turns the latest Command and the drone state into 4 motor RPMs at PID_HZ."""
 
-    def __init__(self, ctrl: DSLPIDControl | None = None):
-        self.ctrl = ctrl if ctrl is not None else LoadPID()
+    def __init__(self, ctrl: DSLPIDControl | None = None, max_speed_xy: float = MAX_SPEED_XY):
+        """`max_speed_xy`: horizontal speed cap (m/s); 0.5 in rounds 1 and 2, 0.9 in round 3."""
+        self.ctrl = ctrl if ctrl is not None else default_controller()
+        self.max_speed_xy = float(max_speed_xy)
         self.cmd = Command()
         self.target_xy = np.zeros(2)
         self.target_z = 0.0
@@ -114,8 +128,8 @@ class Adapter:
         self.commands += 1
         vx, vy = float(cmd.vx), float(cmd.vy)
         speed = math.hypot(vx, vy)
-        if speed > MAX_SPEED_XY:
-            vx, vy = vx * MAX_SPEED_XY / speed, vy * MAX_SPEED_XY / speed
+        if speed > self.max_speed_xy:
+            vx, vy = vx * self.max_speed_xy / speed, vy * self.max_speed_xy / speed
             self.clip_counts["horizontal"] += 1
         yaw_rate = float(np.clip(cmd.yaw_rate, -MAX_YAW_RATE, MAX_YAW_RATE))
         if yaw_rate != cmd.yaw_rate:

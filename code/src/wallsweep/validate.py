@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 import pybullet
 
+from wallsweep import drones
 from wallsweep.conditions import VAL_SET, val_flights
 from wallsweep.controller import HAND_TUNED, Params
 from wallsweep.fly import fly
@@ -35,7 +36,7 @@ SUMMARY_FIELDS = (
     "val_flights", "val_fail", "val_coverage", "val_time_ratio", "val_time", "val_done", "status",
     "meets_threshold", "distance", "picks",
 )
-CONFIG_KEYS = ("method", "seeds", "provisional", "pareto_sha256", "set", "walls")
+CONFIG_KEYS = ("method", "seeds", "provisional", "pareto_sha256", "set", "walls", "platform")
 
 
 @functools.cache
@@ -339,7 +340,7 @@ def run(method: str, seeds: list[int], out: Path, workers: int | None, resume: b
         "pareto_sha256": {str(k): hashlib.sha256(p.read_bytes()).hexdigest()
                           for k, p in paretos.items()},
         "set": VAL_SET, "walls": [[i, val_conditions(i).gust_level] for i in walls],
-        "settings": list(settings), "git": _git_hash(),
+        "settings": list(settings), "platform": drones.describe(), "git": _git_hash(),
         "started": datetime.now().isoformat(timespec="seconds"),
     }
     out.mkdir(parents=True, exist_ok=True)

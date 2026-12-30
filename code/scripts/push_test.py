@@ -83,11 +83,12 @@ class GatedAviary(FacadeAviary):
 
     def _physics(self, rpm, nth_drone):
         if self.mode == "control":
-            worldmod.SPRAY_PUSH_N = BASE_PUSH * self.scale
+            keep_push = self.spray_push
+            self.spray_push = BASE_PUSH * self.scale
             try:
                 super()._physics(rpm, nth_drone)
             finally:
-                worldmod.SPRAY_PUSH_N = BASE_PUSH
+                self.spray_push = keep_push
             return
         if self.detector is None:
             return super()._physics(rpm, nth_drone)
@@ -127,7 +128,6 @@ def job(args):
     name, source, x, index, mode, det_seed, error_model, scale = args
     condmod.Conditions.make_env = make_env
     flymod.Scorer = PairScorer
-    worldmod.SPRAY_PUSH_N = BASE_PUSH
     GatedAviary.mode = mode
     GatedAviary.det_seed = det_seed
     GatedAviary.error_model = error_model

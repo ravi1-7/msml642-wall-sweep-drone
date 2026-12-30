@@ -1,0 +1,7 @@
+# Optional seeds 7-9 (6 jobs), only if credits remain after the main search.
+nsga_s7    uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 7 --out results/round3/nsga_s7
+random_s7  uv run python -m wallsweep.nsga --round 3 --algo random --seed 7 --out results/round3/random_s7
+nsga_s8    uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 8 --out results/round3/nsga_s8
+random_s8  uv run python -m wallsweep.nsga --round 3 --algo random --seed 8 --out results/round3/random_s8
+nsga_s9    uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 9 --out results/round3/nsga_s9
+random_s9  uv run python -m wallsweep.nsga --round 3 --algo random --seed 9 --out results/round3/random_s9

@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from wallsweep.adapter import PID_HZ, SWEEP_HZ, Adapter, Command, schedule
+from wallsweep.adapter import MAX_SPEED_XY, PID_HZ, SWEEP_HZ, Adapter, Command, schedule
 from wallsweep.conditions import Conditions
 from wallsweep.controller import BAND, RANGE_USABLE, STANDOFF, Params, SweepController
 from wallsweep.estimator import WallEstimator
@@ -43,25 +43,28 @@ class Flight:
 
 def fly(params: Params, cond: Conditions, gui: bool = False, trace: bool = False,
         on_sweep_step: Callable | None = None, ultrasound: bool = True,
-        recovery: bool = True) -> Flight:
+        recovery: bool = True, max_speed_xy: float = MAX_SPEED_XY) -> Flight:
     """Fly one wall with the given settings and return its score.
 
     `on_sweep_step(env, t, action, estimate)` is called after every sweep step, for example to
     draw the flight in the simulator window. `ultrasound` and `recovery` switch the forward
     ultrasound sensor and the controller's recovery move; both are on
-    since the second round. Pass False for both to fly as in the first round."""
+    since the second round. Pass False for both to fly as in the first round. `max_speed_xy` is
+    the adapter's horizontal speed cap: 0.5 m/s up to round 2, rounds.ROUNDS[3].max_speed_xy in
+    round 3."""
     env = cond.make_env(gui=gui, ultrasound=ultrasound)
     try:
-        return _fly(params, cond, env, trace, on_sweep_step, ultrasound, recovery)
+        return _fly(params, cond, env, trace, on_sweep_step, ultrasound, recovery, max_speed_xy)
     finally:
         env.close()
 
 
 def _fly(params: Params, cond: Conditions, env, trace: bool, on_sweep_step,
-         ultrasound: bool = False, recovery: bool = False) -> Flight:
+         ultrasound: bool = False, recovery: bool = False,
+         max_speed_xy: float = MAX_SPEED_XY) -> Flight:
     facade = cond.facade
     obs, _ = env.reset()
-    adapter = Adapter()
+    adapter = Adapter(max_speed_xy=max_speed_xy)
     adapter.reset(obs[0])
     controller = SweepController(params, facade.width, facade.height, recovery=recovery)
     estimator = WallEstimator()

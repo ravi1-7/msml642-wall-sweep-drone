@@ -1,0 +1,7 @@
+# Pilot: run on ONE machine (set PER_INSTANCE=3 in cloud.env) before any big launch.
+#   bash scripts/aws/cloud.sh launch scripts/aws/jobs/pilot.txt
+# 1. the Crazyflie check on the dev3 walls on this machine type;
+# 2-3. two generations of each round-3 search, to time the machine and test the S3 copy.
+pilot_drone_check  uv run python scripts/drone_check.py --drone cf2x --out results/round3/pilot_drone_check
+pilot_nsga_short   uv run python -m wallsweep.nsga --round 3 --algo nsga --seed 99 --gens 2 --out results/round3/pilot_nsga_short
+pilot_random_short uv run python -m wallsweep.nsga --round 3 --algo random --seed 99 --n 80 --out results/round3/pilot_random_short
