@@ -161,7 +161,7 @@ job_done() { aw s3 ls "$DEST/$1.done" >/dev/null 2>&1; }
 running_jobs() {  # names of jobs on pending or running machines
     aw ec2 describe-instances \
         --filters Name=tag:Project,Values="$TAG_PROJECT" Name=instance-state-name,Values=pending,running \
-        --query 'Reservations[].Instances[].Tags[?Key==`Jobs`].Value[]' --output text | tr '\t ,' '\n\n\n'
+        --query 'Reservations[].Instances[].Tags[?Key==`Jobs`].Value[]' --output text | tr '\t +' '\n\n\n'
 }
 
 user_data() {  # $1: jobs ("name<TAB>command" lines)
@@ -199,7 +199,7 @@ EOF
 
 launch_group() {  # $1: group label, $2: jobs lines
     local label="$1" jobs="$2" names sg market=()
-    names=$(printf '%s\n' "$jobs" | cut -f1 | paste -sd, -)
+    names=$(printf '%s\n' "$jobs" | cut -f1 | paste -sd+ -)  # "+": commas break the CLI's tag syntax
     sg=$(aw ec2 describe-security-groups --filters Name=group-name,Values="$SG_NAME" \
         --query 'SecurityGroups[0].GroupId' --output text)
     [ "$sg" != None ] || die "no security group $SG_NAME; run setup"

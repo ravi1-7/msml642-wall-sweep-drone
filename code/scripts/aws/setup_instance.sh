@@ -11,8 +11,9 @@ REF="${1:?usage: setup_instance.sh <git ref (tag, branch or commit)>}"
 REPO="${REPO:-https://github.com/ravi1-7/msml642-wall-sweep-drone.git}"
 
 sudo apt-get update -qq
-sudo apt-get install -y -qq build-essential git unzip awscli >/dev/null || \
-    sudo apt-get install -y -qq build-essential git unzip >/dev/null
+# python3-dev: PyBullet is compiled from source and needs Python.h
+sudo apt-get install -y -qq build-essential python3-dev git unzip awscli >/dev/null || \
+    sudo apt-get install -y -qq build-essential python3-dev git unzip >/dev/null
 command -v aws >/dev/null || sudo snap install aws-cli --classic
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
