@@ -159,6 +159,21 @@ HAND_TUNED = Params(
     height_gain_scale=0.2,
 )
 
+# Third-round baseline: one setting at a time from HAND_TUNED on the 18 search walls, by the
+# fixed procedure in scripts/hand_tune.py (60 settings, 1,080 flights). On those walls: 0
+# failures, mean coverage 0.9899, mean time / T_max 0.7494 (HAND_TUNED: 0, 0.9966, 0.9077).
+HAND_TUNED_R3 = Params(
+    standoff_kp=2.25,
+    standoff_ki=0.0,
+    standoff_kd=0.0,
+    sweep_speed=0.275,
+    vertical_step=0.09,
+    sill_response=0.2,
+    yaw_trim_gain=0.5,
+    cmd_smoothing=0.2,
+    height_gain_scale=0.25,
+)
+
 
 class Obs(Protocol):
     height: float
