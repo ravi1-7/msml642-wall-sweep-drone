@@ -1,0 +1,6 @@
+# Third-round final test: the 14 balanced picks and both hand-tuned settings, once each on the
+# 900 test4 and 150 harder3 walls (16,800 flights). Needs both validation jobs done.
+# Set PER_INSTANCE=1 in cloud.env -> 1 machine.
+#   bash scripts/aws/cloud.sh launch scripts/aws/jobs/round3_final.txt
+# --resume only finishes an interrupted run; a finished final test is never flown again.
+final_test  aws s3 sync --only-show-errors "$DEST" results/round3 --exclude "*" --include "val4_*/choice.json" && uv run python -m wallsweep.final_test3 --resume

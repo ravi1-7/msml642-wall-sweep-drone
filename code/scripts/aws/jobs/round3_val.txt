@@ -1,0 +1,7 @@
+# Third-round validation: each method's Pareto settings (all 7 seeds) and both hand-tuned
+# settings on the 200 val4 walls; one balanced pick per seed. Needs all 14 search runs done.
+# Set PER_INSTANCE=1 in cloud.env -> 2 machines.
+#   bash scripts/aws/cloud.sh launch scripts/aws/jobs/round3_val.txt
+# Each job first copies the search runs' pareto.csv files from S3 ($DEST is set on the machine).
+val4_nsga_s0-1-2-3-4-5-6    aws s3 sync --only-show-errors "$DEST" results/round3 --exclude "*" --include "nsga_s*/pareto.csv" && uv run python -m wallsweep.validate3 --method nsga --resume
+val4_random_s0-1-2-3-4-5-6  aws s3 sync --only-show-errors "$DEST" results/round3 --exclude "*" --include "random_s*/pareto.csv" && uv run python -m wallsweep.validate3 --method random --resume
